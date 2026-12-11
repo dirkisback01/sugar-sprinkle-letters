@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Sugar Sprinkle">
+<meta name="theme-color" content="#ff7aa8">
+<title>Sugar Sprinkle Letters</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Andika:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: warm, giggly, encouraging; a candy world for a 6-year-old who cannot read yet
+   IDEA: every right answer sprinkles candy into her jar
+   LAYOUT: one huge task per screen, everything spoken, giant touch targets, no penalties */
+:root{--bg:#fff3f8;--card:#fff;--ink:#3b2440;--soft:#8a6e8f;--line:#f6d9e6;--pink:#ff7aa8;--pinkd:#c23a6c;--mint:#5ed3b5;--mintd:#1f8a6d;--lemon:#ffd43b;--lemond:#a07d00;--grape:#a77df2;--graped:#5b38a8;--sky:#6cc6ff}
+*{box-sizing:border-box;min-width:0}
+html,body{overscroll-behavior:none}
+body{margin:0;background:radial-gradient(circle at 15% 10%,#ffe3ef 0,transparent 40%),radial-gradient(circle at 90% 80%,#e3fff6 0,transparent 40%),var(--bg);color:var(--ink);font:20px/1.45 Fredoka,"Trebuchet MS",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);min-height:100vh}
+button,input,textarea{font:inherit;color:inherit}
+textarea{-webkit-user-select:text;user-select:text}
+#app{max-width:900px;margin:0 auto;padding:14px clamp(12px,4vw,30px) 40px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:64px;padding:12px 30px;border-radius:999px;border:0;background:var(--pink);color:#fff;font-weight:700;font-size:24px;cursor:pointer;box-shadow:0 6px 0 var(--pinkd);transition:transform .08s}
+.btn:active{transform:translateY(4px);box-shadow:0 2px 0 var(--pinkd)}
+.btn.mint{background:var(--mint);box-shadow:0 6px 0 var(--mintd)}
+.btn.ghost{background:#fff;color:var(--ink);box-shadow:0 5px 0 var(--line);border:3px solid var(--line)}
+.btn.small{min-height:48px;font-size:18px;padding:8px 20px}
+.btn.wide{width:100%}
+.card{background:var(--card);border-radius:32px;padding:clamp(16px,3vw,28px);box-shadow:0 7px 0 var(--line);margin:14px 0}
+h1{font-size:clamp(32px,6vw,48px);line-height:1.05;margin:0 0 6px;font-weight:700}
+h2{font-size:26px;margin:0 0 10px;font-weight:600}
+.muted{color:var(--soft)}
+.row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.between{justify-content:space-between}
+.center{text-align:center}
+:focus-visible{outline:4px solid #3b82f6;outline-offset:3px}
+/* mascot */
+.top{display:flex;align-items:center;gap:12px}
+.buddy{width:76px;height:76px;flex:0 0 auto;cursor:pointer}
+.buddy svg{width:100%;height:100%;overflow:visible}
+.gd{transform-origin:50% 95%;animation:idle 3s ease-in-out infinite}
+.gd.happy{animation:jump .7s ease}
+@keyframes idle{0%,100%{transform:scale(1,1)}50%{transform:scale(1.04,.96)}}
+@keyframes jump{0%{transform:translateY(0) scale(1,1)}30%{transform:translateY(-18px) scale(.92,1.1)}60%{transform:translateY(0) scale(1.12,.9)}100%{transform:scale(1,1)}}
+.bub{flex:1;background:#fff;border-radius:22px;padding:10px 16px;box-shadow:0 4px 0 var(--line);font-size:20px;min-height:52px;display:flex;align-items:center}
+.jar{display:flex;align-items:center;gap:6px;background:#fff;border-radius:999px;padding:6px 14px;box-shadow:0 4px 0 var(--line);font-weight:700;font-size:22px;white-space:nowrap}
+.jar.pop{animation:jarpop .4s ease}
+@keyframes jarpop{50%{transform:scale(1.25)}}
+.goal{height:22px;border-radius:999px;background:var(--line);overflow:hidden;margin:12px 0 4px;position:relative}
+.goal i{display:block;height:100%;background:repeating-linear-gradient(45deg,var(--pink) 0 14px,#ff9ec0 14px 28px);border-radius:999px;transition:width .4s}
+/* home path */
+.path{position:relative;margin:10px 0}
+.stop{display:flex;align-items:center;gap:14px;background:#fff;border-radius:26px;padding:12px 16px;box-shadow:0 5px 0 var(--line);margin:10px 0;border:0;width:100%;text-align:left;cursor:pointer}
+.stop .ic{font-size:44px;width:64px;height:64px;display:grid;place-items:center;border-radius:50%;background:var(--line);flex:0 0 auto}
+.stop.done .ic{background:#d9f7ee}.stop.now{outline:4px solid var(--pink)}.stop.locked{opacity:.55}
+.stop b{font-size:22px;display:block}
+.dots{display:flex;gap:4px;flex-wrap:wrap;margin-top:4px}.dots i{width:12px;height:12px;border-radius:50%;background:var(--line)}.dots i.on{background:var(--mint)}
+/* tasks */
+.task{text-align:center}
+.pic{font-size:clamp(90px,22vw,150px);line-height:1.1;margin:4px 0;cursor:pointer;display:inline-block}
+.pic.small{font-size:clamp(60px,14vw,90px)}
+.tiles{display:flex;gap:clamp(8px,2vw,14px);justify-content:center;flex-wrap:wrap;margin:14px 0}
+.tile{font-family:Andika,Fredoka,sans-serif;min-width:clamp(70px,17vw,104px);height:clamp(84px,20vw,120px);padding:0 10px;border-radius:24px;border:0;background:#fff;box-shadow:0 7px 0 var(--line),inset 0 0 0 4px var(--line);font-size:clamp(50px,12vw,76px);font-weight:700;color:var(--ink);cursor:pointer;display:grid;place-items:center;transition:transform .1s,background .2s}
+.tile:active{transform:translateY(4px)}
+.tile.lit{background:var(--lemon);box-shadow:0 7px 0 var(--lemond)}
+.tile.vow{color:var(--pinkd)}
+.tile.slot{background:#fff8fb;box-shadow:inset 0 0 0 4px dashed;border:4px dashed var(--pink);color:var(--ink)}
+.tile.slot.filled{border-style:solid;background:#e7fbf5;border-color:var(--mint)}
+.tile.used{opacity:.25;pointer-events:none}
+.opts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(10px,2vw,16px);margin:16px 0}
+.opt{border:0;background:#fff;border-radius:28px;box-shadow:0 7px 0 var(--line),inset 0 0 0 4px var(--line);min-height:clamp(110px,24vw,160px);font-size:clamp(60px,14vw,96px);cursor:pointer;display:grid;place-items:center;transition:transform .1s}
+.opt.word{font-family:Andika,Fredoka,sans-serif;font-size:clamp(34px,8vw,54px);font-weight:700}
+.opt.letter{font-family:Andika,Fredoka,sans-serif;font-size:clamp(56px,13vw,90px);font-weight:700}
+.opt:active{transform:translateY(4px)}
+.opt.right{background:#d9f7ee;box-shadow:0 7px 0 var(--mintd),inset 0 0 0 4px var(--mint)}
+.wob{animation:wob .45s}
+@keyframes wob{20%{transform:translateX(-10px) rotate(-3deg)}40%{transform:translateX(10px) rotate(3deg)}60%{transform:translateX(-6px)}80%{transform:translateX(6px)}}
+.hint{animation:glow 1s ease-in-out 3}
+@keyframes glow{50%{box-shadow:0 0 0 8px var(--lemon),0 7px 0 var(--lemond)}}
+.ear{display:inline-flex;align-items:center;justify-content:center;width:84px;height:84px;border-radius:50%;border:0;background:var(--sky);color:#fff;font-size:40px;box-shadow:0 6px 0 #2b84c0;cursor:pointer}
+.ear:active{transform:translateY(4px);box-shadow:0 2px 0 #2b84c0}
+.slide{width:min(100%,520px);height:16px;border-radius:999px;background:var(--line);margin:4px auto 0;position:relative}
+.slide i{position:absolute;top:-10px;left:0;width:36px;height:36px;border-radius:50%;background:var(--pink);box-shadow:0 4px 0 var(--pinkd);transition:left .25s}
+.heartw{font-family:Andika,Fredoka,sans-serif;font-size:clamp(72px,18vw,120px);font-weight:700;margin:6px 0;cursor:pointer}
+.heartw::before{content:"❤️";font-size:.4em;vertical-align:super;margin-right:6px}
+/* tracing */
+.tracewrap{position:relative;width:min(78vw,340px);aspect-ratio:100/140;margin:6px auto;background:#fff;border-radius:28px;box-shadow:0 7px 0 var(--line)}
+.tracewrap svg,.tracewrap canvas{position:absolute;inset:0;width:100%;height:100%}
+.tracewrap canvas{touch-action:none}
+/* sprinkles + candy fly */
+.spr{position:fixed;width:10px;height:22px;border-radius:6px;pointer-events:none;z-index:50;animation:spr .9s ease-out forwards}
+@keyframes spr{to{transform:translate(var(--dx),var(--dy)) rotate(var(--r));opacity:0}}
+.fly{position:fixed;font-size:40px;pointer-events:none;z-index:51;transition:transform .7s cubic-bezier(.5,-0.3,.6,1),opacity .7s}
+/* reveal */
+.reveal{position:fixed;inset:0;background:rgba(59,36,64,.6);display:grid;place-items:center;z-index:70;padding:20px}
+.reveal .card{max-width:420px;width:100%;text-align:center;animation:pop .5s ease}
+@keyframes pop{0%{transform:scale(.4)}70%{transform:scale(1.08)}100%{transform:scale(1)}}
+.friend{font-size:120px;line-height:1;margin:10px 0;animation:jump 1s ease infinite}
+.album{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px}
+.album div{background:#fff;border-radius:20px;box-shadow:0 4px 0 var(--line);text-align:center;padding:8px 4px;font-size:13px}
+.album div span{display:block;font-size:44px}.album div.no span{filter:grayscale(1) opacity(.25)}
+/* grown-ups */
+.rec{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.rec div{background:#fff;border-radius:18px;padding:10px;box-shadow:0 4px 0 var(--line)}
+.rec b{font-family:Andika,sans-serif;font-size:30px}
+.rec .ok{color:var(--mintd);font-size:14px}
+.nosound{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);width:min(92vw,520px);background:#fff3c4;color:#3a2a00;border:3px solid #e0b100;border-radius:20px;padding:12px 16px;font-size:17px;z-index:80;display:flex;gap:10px;align-items:center}
+.linkish{background:none;border:0;padding:6px;cursor:pointer;color:var(--pinkd);font-weight:600;text-decoration:underline}
+textarea{width:100%;font-size:14px;border-radius:14px;border:2px solid var(--line);padding:10px}
+@media (max-width:420px){.opts{gap:8px}.btn{font-size:21px;padding:10px 22px}.top .bub{font-size:17px}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app"><div class="card"><h1>Sugar Sprinkle Letters</h1><p class="muted">Sprinkling the sugar…</p></div></div>
+<script>
+'use strict';
+{
+// ---------- content ----------
+const PICS = {cat:'🐱',bat:'🦇',hat:'🎩',rat:'🐀',map:'🗺️',pan:'🍳',van:'🚐',can:'🥫',bag:'👜',cap:'🧢',ram:'🐏',ham:'🍖',
+  pig:'🐷',pin:'📌',lip:'👄',six:'6️⃣',kid:'🧒',bin:'🗑️',dig:'⛏️',win:'🏆',zip:'🤐',mix:'🥣',
+  dog:'🐶',fox:'🦊',box:'📦',hot:'🔥',top:'🔝',mop:'🧹',hop:'🐇',pot:'🍲',dot:'⚫',rod:'🎣',
+  sun:'☀️',bug:'🐛',bus:'🚌',cup:'☕',hug:'🤗',nut:'🥜',tub:'🛁',run:'🏃',bun:'🍞',cut:'✂️',
+  bed:'🛏️',hen:'🐔',pen:'🖊️',net:'🥅',web:'🕸️',jet:'✈️',ten:'🔟',leg:'🦵',wet:'💧',red:'🔴',
+  ship:'🚢',fish:'🐟',shop:'🏪',dish:'🍽️',chick:'🐤',chips:'🍟',bath:'🛀',shell:'🐚',chop:'🪓',rich:'💰',
+  frog:'🐸',drum:'🥁',crab:'🦀',flag:'🚩',sled:'🛷',stop:'🛑',swim:'🏊',clap:'👏',milk:'🥛',tent:'⛺'};
+const UNITS = [
+  {name: 'Sound Check', ic: '🍬', check: true},
+  {name: 'Apple Lane', ic: '🍎', words: 'cat bat hat rat map pan van can bag cap ram ham', hearts: ['the', 'a', 'I'], trace: 'atcmpn'},
+  {name: 'Ice Pop Isle', ic: '🍧', words: 'pig pin lip six kid bin dig win zip mix', hearts: ['is', 'to', 'and'], trace: 'igdbzx'},
+  {name: 'Orange Drop Hill', ic: '🍊', words: 'dog fox box hot top mop hop pot dot rod', hearts: ['you', 'was', 'of'], trace: 'ofhr'},
+  {name: 'Gumdrop Gully', ic: '🍬', words: 'sun bug bus cup hug nut tub run bun cut', hearts: ['we', 'he', 'she'], trace: 'uskl'},
+  {name: 'Peppermint Pond', ic: '🍥', words: 'bed hen pen net web jet ten leg wet red', hearts: ['my', 'are', 'said'], trace: 'ewjvyq'},
+  {name: 'Chocolate Chimneys', ic: '🍫', words: 'ship fish shop dish chick chips bath shell chop rich', hearts: ['they', 'have', 'come'], trace: 'sch'},
+  {name: 'Lollipop Peak', ic: '🍭', words: 'frog drum crab flag sled stop swim clap milk tent', hearts: ['what', 'where', 'some'], trace: 'fr'}
+];
+const LETTERS = 'abcdefghijklmnopqrstuvwxyz'.split('');
+const PHON = LETTERS.concat(['sh', 'ch', 'th', 'ck', 'll']);
+const EXAMPLE = {a: 'apple', b: 'ball', c: 'cat', d: 'dog', e: 'egg', f: 'fish', g: 'goat', h: 'hat', i: 'itch', j: 'jam', k: 'kite', l: 'lion', m: 'moon', n: 'nest', o: 'octopus', p: 'pig', q: 'queen', r: 'rabbit', s: 'sun', t: 'top', u: 'up', v: 'van', w: 'web', x: 'box', y: 'yo-yo', z: 'zoo', sh: 'ship', ch: 'chick', th: 'thumb', ck: 'duck', ll: 'bell'};
+// robot fallbacks until a grown-up records the real sounds
+const ROBOT = {a: 'ah', b: 'buh', c: 'kuh', d: 'duh', e: 'eh', f: 'fff', g: 'guh', h: 'huh', i: 'ih', j: 'juh', k: 'kuh', l: 'lll', m: 'mmm', n: 'nnn', o: 'aw', p: 'puh', q: 'kwuh', r: 'rrr', s: 'sss', t: 'tuh', u: 'uh', v: 'vvv', w: 'wuh', x: 'ks', y: 'yuh', z: 'zzz', sh: 'shhh', ch: 'chuh', th: 'thhh', ck: 'kuh', ll: 'lll'};
+const VOWELS = new Set(['a', 'e', 'i', 'o', 'u']);
+const tilesOf = w => { const t = []; for (let i = 0; i < w.length;) { const two = w.slice(i, i + 2); if (['sh', 'ch', 'th', 'ck', 'll'].includes(two)) { t.push(two); i += 2; } else { t.push(w[i]); i++; } } return t; };
+// lowercase letter strokes in a 100 x 140 box (x-height 54..110)
+const STROKES = {a: ['M72 64 C66 50 34 48 30 78 C26 108 64 114 72 92', 'M72 52 L72 110'], b: ['M30 12 L30 110', 'M30 80 C30 50 72 48 72 80 C72 112 30 112 30 88'], c: ['M72 64 C64 48 30 48 28 80 C28 112 64 114 72 98'],
+  d: ['M70 66 C62 50 30 50 30 80 C30 110 64 112 70 92', 'M70 12 L70 110'], e: ['M30 80 L72 80 C72 50 30 46 30 80 C30 112 66 114 72 98'], f: ['M70 20 C60 6 42 10 42 30 L42 110', 'M26 56 L62 56'],
+  g: ['M70 64 C62 50 30 50 30 78 C30 104 64 106 70 88', 'M70 52 L70 118 C70 140 36 140 32 126'], h: ['M30 12 L30 110', 'M30 78 C34 52 70 50 70 74 L70 110'], i: ['M50 56 L50 110', 'M50 32 L50 35'],
+  j: ['M56 56 L56 122 C56 138 34 138 30 126', 'M56 32 L56 35'], k: ['M32 12 L32 110', 'M68 54 L32 84 L70 110'], l: ['M50 12 L50 110'],
+  m: ['M24 56 L24 110', 'M24 74 C26 52 50 52 50 72 L50 110', 'M50 72 C52 52 76 52 76 72 L76 110'], n: ['M30 56 L30 110', 'M30 76 C34 52 70 52 70 74 L70 110'], o: ['M50 52 C24 52 24 110 50 110 C76 110 76 52 50 52'],
+  p: ['M30 56 L30 136', 'M30 80 C30 50 72 48 72 80 C72 112 30 112 30 88'], q: ['M70 66 C62 50 30 50 30 80 C30 110 64 112 70 92', 'M70 56 L70 136'], r: ['M34 56 L34 110', 'M34 80 C38 56 56 50 70 58'],
+  s: ['M70 62 C64 48 30 48 32 66 C34 82 68 76 70 94 C72 114 34 114 28 100'], t: ['M48 24 L48 102 C48 112 58 114 68 108', 'M30 56 L66 56'], u: ['M30 56 L30 90 C30 114 70 114 70 88', 'M70 56 L70 110'],
+  v: ['M28 56 L50 110 L72 56'], w: ['M20 56 L34 110 L50 72 L66 110 L80 56'], x: ['M30 56 L70 110', 'M70 56 L30 110'], y: ['M30 56 L50 104', 'M70 56 L40 136'], z: ['M30 56 L70 56 L30 110 L70 110']};
+const FRIENDS = [['🍭', 'Lolly Lou'], ['🍬', 'Wrapper Rita'], ['🍫', 'Choco Chip Charlie'], ['🧁', 'Cupcake Cora'], ['🍩', 'Donut Dot'], ['🍪', 'Cookie Captain'], ['🍦', 'Swirly Sue'], ['🍰', 'Shortcake Sam'],
+  ['🎂', 'Birthday Bea'], ['🍮', 'Pudding Pip'], ['🍯', 'Honey Hank'], ['🍡', 'Mochi Max'], ['🍧', 'Shavey Shay'], ['🍨', 'Scoop Scooter'], ['🥧', 'Pie Pete'], ['🍓', 'Berry Bella'],
+  ['🍒', 'Cherry Twins'], ['🍌', 'Banana Bob'], ['🍉', 'Melon Mia'], ['🍇', 'Grape Gus'], ['🍑', 'Peachy Pearl'], ['🍍', 'Pineapple Pat'], ['🥥', 'Coco Nut'], ['🍿', 'Popcorn Pop'],
+  ['🥨', 'Pretzel Pam'], ['🥞', 'Pancake Paddy'], ['🧇', 'Waffle Wally'], ['🍎', 'Apple Annie'], ['🍋', 'Lemon Lulu'], ['🥕', 'Carrot Carl'], ['🦄', 'Sugar Unicorn'], ['🐻', 'Gummy Bear Bo'],
+  ['🌈', 'Rainbow Rae'], ['⭐', 'Star Sprinkle'], ['🎈', 'Bubblegum Bop'], ['👑', 'Candy Queen'], ['🐰', 'Marshmallow Mo'], ['🐢', 'Toffee Turtle'], ['🦋', 'Fluttery Fudge'], ['🐝', 'Buzzy Butterscotch']];
+const PRAISE = ['Yum!', 'Sweet!', 'You did it!', 'Super!', 'Sugar-tastic!', 'Wow!', 'Yes!', 'Delicious!', 'Great reading!', 'High five!'];
+const TRYAGAIN = ['Almost! Try again.', 'Ooh, so close! Listen again.', "Let's try that again.", 'Hmm, have another go!'];
+
+// ---------- state ----------
+const KEY = 'sugar-sprinkle-v1', SKEY = 'sugar-sprinkle-sounds';
+const fresh = () => ({v: 1, candies: 0, day: '', dayC: 0, goal: 20, streak: 0, lastDay: '', stop: 0, checked: false, letters: {}, items: {}, traced: {}, friends: [], sessions: 0, offset: 0, given: 0, talk: true});
+let S; try { S = Object.assign(fresh(), JSON.parse(localStorage.getItem(KEY) || 'null') || {}); } catch (e) { S = fresh(); }
+let SOUNDS = {}; try { SOUNDS = JSON.parse(localStorage.getItem(SKEY) || '{}') || {}; } catch (e) {}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
+const saveSounds = () => { try { localStorage.setItem(SKEY, JSON.stringify(SOUNDS)); return true; } catch (e) { return false; } };
+const today = () => { const d = new Date(Date.now() + (S.offset || 0) * 864e5); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+const dayNum = s => Math.round(new Date(s + 'T12:00:00').getTime() / 864e5);
+const pick = a => a[Math.floor(Math.random() * a.length)];
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+function rollDay() { const t = today(); if (S.day !== t) { S.day = t; S.dayC = 0; S.goalDone = false; } }
+function bumpStreak() { const t = today(); if (S.lastDay === t) return; S.streak = S.lastDay && dayNum(t) - dayNum(S.lastDay) === 1 ? S.streak + 1 : 1; S.lastDay = t; }
+const item = k => S.items[k] || (S.items[k] = {box: 0, due: '', right: 0, wrong: 0, spell: 0, seen: 0});
+const INTERVAL = [0, 1, 2, 4, 7, 14];
+const learned = k => { const x = S.items[k]; return !!x && x.right >= 2 && (k[0] !== 'w' || x.spell >= 1); };
+
+// ---------- sound ----------
+let AUD = null; const audio = () => AUD || (AUD = new Audio());
+let SAYID = 0, HINTED = 0;
+function say(text, opts) {
+  opts = opts || {};
+  try { const ss = window.speechSynthesis; const u = new SpeechSynthesisUtterance(text); u.lang = 'en-US'; u.rate = opts.rate || .9; u.pitch = opts.pitch || 1.15;
+    const vs = ss.getVoices(); const v = vs.find(v => v.lang === 'en-US' && /samantha|ava|allison|google us/i.test(v.name)) || vs.find(v => v.lang === 'en-US'); if (v) u.voice = v;
+    const id = ++SAYID; let started = false; try { u.addEventListener('start', () => { started = true; }); } catch (e) {}
+    if (opts.onend) { u.onend = opts.onend; u.onerror = opts.onend; }
+    const busy = ss.speaking || ss.pending; if (busy) ss.cancel(); try { ss.resume && ss.resume(); } catch (e) {}
+    if (busy) setTimeout(() => { if (id === SAYID) ss.speak(u); }, 90); else ss.speak(u);
+    setTimeout(() => { if (!started && id === SAYID) { noSoundHint(); if (opts.onend) opts.onend(); } }, 2500);
+    return u; } catch (e) { noSoundHint(); if (opts.onend) setTimeout(opts.onend, 300); return null; }
+}
+const hush = () => { SAYID++; try { speechSynthesis.cancel(); } catch (e) {} try { if (AUD) AUD.pause(); } catch (e) {} };
+const line = t => { const b = document.getElementById('bub'); if (b) b.textContent = t; if (S.talk !== false) say(t); };
+// a letter sound: the grown-up's recording if there is one, otherwise the robot's best try
+function sound(ph, done) {
+  const rec = SOUNDS[ph];
+  if (rec) { try { const a = audio(); SAYID++; try { speechSynthesis.cancel(); } catch (e) {} a.onended = () => done && done(); a.onerror = () => done && done(); a.src = rec; const p = a.play(); if (p && p.catch) p.catch(() => done && done()); return; } catch (e) {} }
+  say(ROBOT[ph] || ph, {rate: .75, onend: done});
+}
+function soundsThen(list, done, gap) { let i = 0; const next = () => { if (i >= list.length) { done && done(); return; } const ph = list[i++]; sound(ph, () => setTimeout(next, gap || 250)); }; next(); }
+function noSoundHint() {
+  if (Date.now() - HINTED < 30000) return; HINTED = Date.now();
+  const old = document.getElementById('nosound'); if (old) old.remove();
+  const d = document.createElement('div'); d.id = 'nosound'; d.className = 'nosound';
+  d.innerHTML = '<span><b>No sound?</b> The iPad may be on silent. Swipe down from the top-right corner and tap the bell so it is not crossed out, then turn the volume up.</span><button class="linkish" aria-label="Close">OK</button>';
+  d.querySelector('button').onclick = () => d.remove(); document.body.appendChild(d); setTimeout(() => d.remove(), 12000);
+}
+let AC = null;
+function chime(up) { try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); const t = AC.currentTime; (up ? [660, 880, 1320] : [523, 784]).forEach((f, i) => { const o = AC.createOscillator(), g = AC.createGain(); o.type = 'triangle'; o.frequency.value = f; g.gain.setValueAtTime(.0001, t + i * .09); g.gain.exponentialRampToValueAtTime(.18, t + i * .09 + .02); g.gain.exponentialRampToValueAtTime(.0001, t + i * .09 + .35); o.connect(g); g.connect(AC.destination); o.start(t + i * .09); o.stop(t + i * .09 + .4); }); } catch (e) {} }
+try { speechSynthesis.getVoices(); speechSynthesis.onvoiceschanged = () => {}; } catch (e) {}
+
+// ---------- rendering ----------
+const app = document.getElementById('app');
+let H = {}, LOCK = false;
+function render(html, handlers) { app.innerHTML = html; H = handlers || {}; LOCK = false; window.scrollTo(0, 0); }
+app.addEventListener('click', e => { const el = e.target.closest('[data-act]'); if (!el || !app.contains(el)) return; if (LOCK && el.dataset.act !== 'home') return; const f = H[el.dataset.act]; if (f) { e.preventDefault(); f(el, e); } });
+const BUDDY = `<svg viewBox="0 0 120 120" aria-hidden="true"><g class="gd" id="gd"><path d="M20 98 C14 58 30 22 60 22 C90 22 106 58 100 98 C96 108 24 108 20 98 Z" fill="#ff7aa8"/><path d="M34 40 C40 30 52 28 58 30" stroke="#fff" stroke-width="6" stroke-linecap="round" fill="none" opacity=".7"/>
+  ${['#ffd43b', '#5ed3b5', '#a77df2', '#fff', '#6cc6ff', '#ffd43b'].map((c, i) => `<rect x="${30 + i * 11}" y="${48 + (i % 2) * 10}" width="4" height="10" rx="2" fill="${c}" transform="rotate(${i * 30} ${32 + i * 11} ${53 + (i % 2) * 10})"/>`).join('')}
+  <circle cx="46" cy="74" r="7" fill="#3b2440"/><circle cx="74" cy="74" r="7" fill="#3b2440"/><circle cx="48" cy="72" r="2.4" fill="#fff"/><circle cx="76" cy="72" r="2.4" fill="#fff"/><path d="M50 88 Q60 97 70 88" stroke="#3b2440" stroke-width="4" fill="none" stroke-linecap="round"/><circle cx="36" cy="86" r="5" fill="#ff4f8b" opacity=".5"/><circle cx="84" cy="86" r="5" fill="#ff4f8b" opacity=".5"/></g></svg>`;
+const happy = () => { const g = document.getElementById('gd'); if (!g) return; g.classList.remove('happy'); void g.getBBox(); g.classList.add('happy'); };
+const topBar = (msg, extra) => `<div class="top"><div class="buddy" data-act="buddy" aria-label="Sprinkles">${BUDDY}</div><div class="bub" id="bub">${esc(msg)}</div><div class="jar" id="jar">🍬 <span id="jc">${S.candies}</span></div>${extra || ''}</div>`;
+
+// ---------- rewards ----------
+function sprinkle(el) {
+  const r = el ? el.getBoundingClientRect() : {left: innerWidth / 2, top: innerHeight / 2, width: 0, height: 0};
+  const cx = r.left + r.width / 2, cy = r.top + r.height / 2, cols = ['#ff7aa8', '#ffd43b', '#5ed3b5', '#a77df2', '#6cc6ff', '#ff9d42'];
+  for (let i = 0; i < 18; i++) { const s = document.createElement('i'); s.className = 'spr'; const a = Math.random() * Math.PI * 2, d = 60 + Math.random() * 110;
+    s.style.cssText = `left:${cx}px;top:${cy}px;background:${pick(cols)};--dx:${Math.cos(a) * d}px;--dy:${Math.sin(a) * d}px;--r:${Math.random() * 540}deg`; document.body.appendChild(s); setTimeout(() => s.remove(), 1000); }
+}
+function addCandy(n, el, bonus) {
+  LOCK = true; rollDay(); S.candies += n; if (!bonus) S.dayC += n; save(); chime(true); happy(); sprinkle(el);
+  const jar = document.getElementById('jar'), jc = document.getElementById('jc');
+  if (jar && el) { const a = el.getBoundingClientRect(), b = jar.getBoundingClientRect(); const f = document.createElement('div'); f.className = 'fly'; f.textContent = pick(['🍬', '🍭', '🍫', '🧁', '🍩', '🍪']);
+    f.style.left = (a.left + a.width / 2 - 20) + 'px'; f.style.top = (a.top + a.height / 2 - 20) + 'px'; document.body.appendChild(f);
+    requestAnimationFrame(() => { f.style.transform = `translate(${b.left - a.left - a.width / 2 + 30}px,${b.top - a.top - a.height / 2 + 4}px) scale(.5)`; f.style.opacity = '.4'; });
+    setTimeout(() => { f.remove(); if (jc) jc.textContent = S.candies; if (jar) { jar.classList.remove('pop'); void jar.offsetWidth; jar.classList.add('pop'); } const g = document.getElementById('goalbar'); if (g) g.style.width = Math.min(100, S.dayC / S.goal * 100) + '%'; }, 720);
+  } else if (jc) jc.textContent = S.candies;
+}
+function giveFriend(why, then) {
+  const have = new Set(S.friends); const left = FRIENDS.map((f, i) => i).filter(i => !have.has(i));
+  const i = left.length ? pick(left) : Math.floor(Math.random() * FRIENDS.length); if (!have.has(i)) S.friends.push(i); save();
+  const f = FRIENDS[i]; const ov = document.createElement('div'); ov.className = 'reveal';
+  ov.innerHTML = `<div class="card"><h2>${esc(why)}</h2><div class="friend">${f[0]}</div><h1 style="font-size:34px">${esc(f[1])}</h1><p class="muted">A new candy friend for your album!</p><button class="btn wide" data-x="ok">Yay!</button></div>`;
+  document.body.appendChild(ov); chime(true); for (let k = 0; k < 4; k++) setTimeout(() => sprinkle(ov.querySelector('.friend')), k * 250);
+  setTimeout(() => say('A new candy friend! ' + f[1] + '!'), 300);
+  ov.querySelector('[data-x=ok]').onclick = () => { ov.remove(); then && then(); };
+}
+
+// ---------- home ----------
+function unitWords(u) { return (UNITS[u].words || '').split(' ').filter(Boolean); }
+function unitKeys(u) { return unitWords(u).map(w => 'w:' + w).concat((UNITS[u].hearts || []).map(h => 'h:' + h)); }
+function unitDone(u) { if (UNITS[u].check) return !!S.checked; return unitKeys(u).every(learned); }
+function home() {
+  hush(); rollDay();
+  const g = Math.min(100, S.dayC / S.goal * 100);
+  render(`${topBar(S.checked ? pick(['Ready for candy?', 'Let’s read some words!', 'I love reading with you!']) : 'Hi! I’m Sprinkles. Let’s play!')}
+  <div class="card center"><h1>Sugar Sprinkle Letters</h1>
+  <div class="goal" aria-label="Today's candy goal"><i id="goalbar" style="width:${g}%"></i></div><p class="muted" style="margin:0 0 12px">${S.dayC} of ${S.goal} candies today${S.streak > 1 ? ' · 🔥 ' + S.streak + ' days in a row' : ''}</p>
+  <button class="btn wide" data-act="play" style="font-size:30px;min-height:84px">▶ Play</button></div>
+  <div class="path">${UNITS.map((u, i) => { const done = unitDone(i), now = i === S.stop, locked = i > S.stop; const keys = unitKeys(i);
+    return `<button class="stop ${done ? 'done' : ''} ${now ? 'now' : ''} ${locked ? 'locked' : ''}" data-act="stop" data-i="${i}"><span class="ic">${locked ? '🔒' : done ? '✅' : u.ic}</span><span style="flex:1"><b>${esc(u.name)}</b>
+    <span class="muted" style="font-size:16px">${u.check ? 'Letter sounds' : esc(unitWords(i).slice(0, 4).join(' · ')) + ' …'}</span>${keys.length && !locked ? `<span class="dots">${keys.map(k => `<i class="${learned(k) ? 'on' : ''}"></i>`).join('')}</span>` : ''}</span></button>`; }).join('')}</div>
+  <div class="row between"><button class="btn ghost small" data-act="album">🎁 Candy friends (${S.friends.length})</button><button class="btn ghost small" data-act="grown">Grown-ups</button></div>`, {
+    play() { start(); }, album, grown: gate, buddy() { happy(); line(pick(['Tee hee!', 'That tickles!', 'Sprinkle sprinkle!', 'I’m sweet on you!'])); },
+    stop(el) { const i = +el.dataset.i; if (i > S.stop) { line('Finish ' + UNITS[S.stop].name + ' first!'); return; } if (UNITS[i].check) { soundCheck(); return; } start(i); }
+  });
+}
+function album() {
+  render(`${topBar('Your candy friends!')}<div class="card"><div class="row between"><h2>Candy friends: ${S.friends.length} of ${FRIENDS.length}</h2><button class="btn small ghost" data-act="home">Home</button></div>
+  <div class="album">${FRIENDS.map((f, i) => S.friends.includes(i) ? `<div data-act="hi" data-i="${i}"><span>${f[0]}</span>${esc(f[1])}</div>` : '<div class="no"><span>❓</span>?</div>').join('')}</div>
+  <p class="muted">Win a friend by filling your candy jar each day and by reaching a new candy house.</p></div>`, {home, hi(el) { say(FRIENDS[+el.dataset.i][1]); }});
+}
+
+// ---------- sound check (day one) ----------
+function soundCheck() {
+  hush(); const order = shuffle(LETTERS); let i = 0, misses = [];
+  const ask = () => {
+    if (i >= order.length) {
+      S.checked = true; S.letters.gaps = misses; if (S.stop === 0) S.stop = 1; bumpStreak(); save();
+      render(`${topBar('You finished the sound check!')}<div class="card center"><div class="friend">🏆</div><h1>Sound check done!</h1><p>${misses.length ? 'We’ll practise these sounds together: <b style="font-family:Andika;font-size:30px">' + misses.join(' ') + '</b>' : 'You know every letter sound!'}</p><button class="btn wide" data-act="go">On to Apple Lane!</button></div>`, {go() { addCandy(5, document.querySelector('.friend'), true); setTimeout(() => giveFriend('Sound check done!', () => start(1)), 900); }});
+      setTimeout(() => line(misses.length ? 'Great job! We will practise a few sounds.' : 'Wow! You know every sound!'), 200);
+      return;
+    }
+    const L = order[i]; const opts = shuffle([L].concat(shuffle(LETTERS.filter(x => x !== L)).slice(0, 2))); let tries = 0;
+    render(`${topBar('Which letter makes this sound?')}<div class="goal"><i style="width:${i / order.length * 100}%"></i></div><p class="muted center" style="margin:0">Sound check · ${i + 1} of ${order.length}</p>
+    <div class="card task"><button class="ear" data-act="hear" aria-label="Hear the sound">🔊</button><div class="opts">${opts.map(o => `<button class="opt letter" data-act="pick" data-v="${o}">${o}</button>`).join('')}</div>
+    <button class="linkish" data-act="skip">Skip this one</button></div>`, {
+      hear() { sound(L); },
+      pick(el) { const ok = el.dataset.v === L; if (ok) { el.classList.add('right'); if (!tries) S.letters[L] = 'ok'; else if (!misses.includes(L)) misses.push(L); addCandy(1, el, true); i++; setTimeout(ask, 900); } else { tries++; el.classList.add('wob'); setTimeout(() => el.classList.remove('wob'), 500); if (tries >= 2) { if (!misses.includes(L)) misses.push(L); app.querySelector(`[data-v="${L}"]`).classList.add('hint'); } sound(L); } },
+      skip() { if (!misses.includes(L)) misses.push(L); i++; ask(); }, buddy() { happy(); }
+    });
+    setTimeout(() => { say('Which letter says...', {onend: () => setTimeout(() => sound(L), 150)}); }, 250);
+  };
+  ask();
+}
+
+// ---------- the play session ----------
+let T = null;
+function start(unit) {
+  hush(); rollDay();
+  if (!S.checked) return soundCheck();
+  const u = unit || S.stop || 1; S.sessions++; bumpStreak(); save();
+  T = {unit: u, queue: buildQueue(u), n: 0, sinceTrace: 0};
+  next();
+}
+function buildQueue(u) {
+  const t = today(), q = [];
+  // review: anything learned before that is due today (from this and earlier stops)
+  for (let k = 1; k <= Math.max(u, S.stop); k++) unitKeys(k).forEach(key => { const x = S.items[key]; if (x && x.seen && x.due && x.due <= t && !(k === u)) q.push(key); });
+  // this stop: unlearned items first, then due ones
+  const mine = unitKeys(u), due = mine.filter(k => learned(k) && S.items[k].due <= t);
+  const fw = mine.filter(k => k[0] === 'w' && !learned(k)).slice(0, 6), fh = mine.filter(k => k[0] === 'h' && !learned(k)).slice(0, 2);
+  const fresh_ = fw.slice(); fh.forEach((h, i) => fresh_.splice(Math.min(fresh_.length, 2 + i * 3), 0, h));
+  const out = shuffle(q).slice(0, 6).concat(fresh_, shuffle(due).slice(0, 4));
+  shuffle(S.letters.gaps || []).slice(0, 3).forEach((L, i) => out.splice(Math.min(out.length, 1 + i * 4), 0, 'l:' + L));
+  return out.length ? out : shuffle(mine);
+}
+function next() {
+  if (!T) return home();
+  if (S.dayC >= S.goal && !S.goalDone) { S.goalDone = true; save(); return giveFriend('Your candy jar is full today!', () => sessionDone(true)); }
+  if (T.sinceTrace >= 4) { T.sinceTrace = 0; const ls = UNITS[T.unit].trace || 'a'; return traceTask(pick(ls.split('')), next); }
+  if (!T.queue.length) { T.queue = buildQueue(T.unit); if (!T.queue.length) return sessionDone(false); }
+  const key = T.queue.shift(); T.n++; T.sinceTrace++;
+  const [kind, val] = key.split(':'); const x = item(key);
+  if (kind === 'l') return letterTask(val, key);
+  if (kind === 'h') return x.seen ? heartQuiz(val, key) : heartIntro(val, key);
+  if (!x.seen) return readTask(val, key, () => spellTask(val, key, next));
+  const r = Math.random();
+  return r < .35 ? readTask(val, key, next, true) : r < .7 ? spellTask(val, key, next) : firstSoundTask(val, key, next);
+}
+function sessionDone(full) {
+  const u = T ? T.unit : S.stop; T = null;
+  let newStop = false; if (u === S.stop && unitDone(u) && S.stop < UNITS.length - 1) { S.stop++; newStop = true; save(); }
+  const show = () => { render(`${topBar(full ? 'Your jar is full! See you tomorrow!' : 'Great reading today!')}<div class="card center"><div class="friend">${full ? '🫙' : '⭐'}</div><h1>${S.dayC} candies today!</h1>
+    <p>${full ? 'You filled your candy jar. Amazing!' : 'Super job!'}</p><div class="row" style="justify-content:center"><button class="btn" data-act="more">Keep playing</button><button class="btn ghost" data-act="home">Home</button></div></div>`, {home, more() { start(); }});
+    setTimeout(() => line(full ? 'Your candy jar is full! You are a super reader!' : 'Great reading today!'), 200); };
+  if (newStop) giveFriend('You reached ' + UNITS[S.stop].name + '!', show); else show();
+}
+// score an answer (no penalties: a miss just makes the word come back sooner)
+function mark(key, ok, spell) {
+  const x = item(key), t = today(); x.seen = 1;
+  if (ok) { x.right++; if (spell) x.spell++; x.box = Math.min(5, x.box + 1); x.due = (dayNum(t) + INTERVAL[x.box] + 0 > 0) ? new Date((dayNum(t) + INTERVAL[x.box]) * 864e5).toISOString().slice(0, 10) : t; }
+  else { x.wrong++; x.box = Math.max(0, x.box - 1); x.due = t; if (T && !T.queue.includes(key)) T.queue.splice(Math.min(T.queue.length, 3), 0, key); }
+  save();
+}
+const wrongFx = (el, msg) => { el.classList.add('wob'); setTimeout(() => el.classList.remove('wob'), 500); line(msg || pick(TRYAGAIN)); };
+const session = msg => `${topBar(msg, '<button class="btn ghost small" data-act="home" style="min-height:52px">⌂</button>')}<div class="goal"><i id="goalbar" style="width:${Math.min(100, S.dayC / S.goal * 100)}%"></i></div>`;
+const tileHtml = (t, act, i, cls) => `<button class="tile ${VOWELS.has(t) ? 'vow' : ''} ${cls || ''}" data-act="${act}" data-i="${i}" aria-label="${t}">${t}</button>`;
+
+// READ: tap each letter for its sound, blend, then pick the picture
+function readTask(w, key, done, review) {
+  const tiles = tilesOf(w); let tries = 0;
+  const others = shuffle(Object.keys(PICS).filter(o => o !== w && PICS[o] !== PICS[w])).slice(0, 2);
+  const opts = shuffle([w].concat(others));
+  render(`${session(review ? 'Read the word! Then find its picture.' : 'Tap each letter to hear it. Then blend!')}<div class="card task">
+  <div class="tiles" id="tiles">${tiles.map((t, i) => tileHtml(t, 'snd', i)).join('')}</div><div class="slide" id="slide"><i></i></div>
+  <div class="row" style="justify-content:center;margin:18px 0 6px"><button class="btn mint" data-act="blend">🍭 Blend it!</button></div>
+  <p class="muted" style="margin:8px 0 0">Which picture is it?</p><div class="opts">${opts.map(o => `<button class="opt" data-act="pick" data-v="${o}" aria-label="picture">${PICS[o]}</button>`).join('')}</div></div>`, {
+    home, buddy() { happy(); blend(); },
+    snd(el) { const i = +el.dataset.i; el.classList.add('lit'); moveSlide(i); sound(tiles[i], () => el.classList.remove('lit')); },
+    blend, pick(el) {
+      if (el.dataset.v === w) { el.classList.add('right'); if (!tries) mark(key, true); addCandy(1, el); line(pick(PRAISE) + ' ' + w + '!'); say(pick(PRAISE) + ' ' + w + '!'); setTimeout(done, 1300); }
+      else { tries++; if (tries === 1) mark(key, false); wrongFx(el, 'That’s a ' + others.find(o => o === el.dataset.v) + '. Let’s blend again!'); setTimeout(blend, 900); if (tries >= 2) app.querySelector(`[data-v="${w}"]`).classList.add('hint'); }
+    }
+  });
+  function moveSlide(i) { const s = document.querySelector('#slide i'); if (s) s.style.left = `calc(${(i + .5) / tiles.length * 100}% - 18px)`; }
+  function blend() { const els = Array.from(document.querySelectorAll('#tiles .tile')); let i = 0;
+    const step = () => { els.forEach(e => e.classList.remove('lit')); if (i >= tiles.length) { els.forEach(e => e.classList.add('lit')); moveSlide(tiles.length - .5); setTimeout(() => say(w, {rate: .8, onend: () => setTimeout(() => els.forEach(e => e.classList.remove('lit')), 400)}), 200); return; }
+      els[i].classList.add('lit'); moveSlide(i); sound(tiles[i], () => { i++; setTimeout(step, 120); }); }; step(); }
+  setTimeout(() => { if (!review) line('Tap each letter to hear it. Then blend!'); else say('Read the word.'); }, 250);
+}
+// SPELL: hear the word, see the picture, tap the letters in order into the boxes
+function spellTask(w, key, done) {
+  const tiles = tilesOf(w), u = UNITS[T ? T.unit : 1]; const pool = (u.trace || 'abcdefghijklmnopqrstuvwxyz').split('').concat(LETTERS);
+  const extra = shuffle([...new Set(pool.filter(l => !tiles.includes(l)))]).slice(0, Math.max(2, 5 - tiles.length));
+  const bank = shuffle(tiles.map((t, i) => ({t, i})).concat(extra.map(t => ({t, i: -1})))); let pos = 0, misses = 0;
+  render(`${session('Spell the word! Tap the letters in order.')}<div class="card task"><div class="pic" data-act="hear">${PICS[w]}</div><div><button class="ear" data-act="hear" aria-label="Hear the word" style="width:64px;height:64px;font-size:30px">🔊</button></div>
+  <div class="tiles" id="slots">${tiles.map((t, i) => `<div class="tile slot" id="s${i}"></div>`).join('')}</div>
+  <div class="tiles" id="bank">${bank.map((b, j) => tileHtml(b.t, 'put', j)).join('')}</div></div>`, {
+    home, buddy() { happy(); hearIt(); }, hear: hearIt,
+    put(el) { const b = bank[+el.dataset.i]; if (b.t === tiles[pos]) { const s = document.getElementById('s' + pos); s.textContent = b.t; s.classList.add('filled'); if (VOWELS.has(b.t)) s.classList.add('vow'); el.classList.add('used'); sound(b.t); pos++;
+        if (pos >= tiles.length) { mark(key, misses === 0, misses === 0); addCandy(misses === 0 ? 2 : 1, document.getElementById('slots')); setTimeout(() => { say(pick(PRAISE) + ' ' + w + '!'); line(pick(PRAISE) + ' You spelled ' + w + '!'); }, 400); setTimeout(done, 1800); } }
+      else { misses++; if (misses === 1) mark(key, false); wrongFx(el, 'Listen for the next sound...'); setTimeout(() => sound(tiles[pos]), 500); if (misses >= 2) { const hintEl = Array.from(document.querySelectorAll('#bank .tile')).find((e, j) => bank[j].t === tiles[pos] && !e.classList.contains('used')); if (hintEl) hintEl.classList.add('hint'); } }
+    }
+  });
+  function hearIt() { say(w, {rate: .75}); }
+  setTimeout(() => say('Spell ' + w + '.', {rate: .8}), 300);
+}
+// FIRST SOUND: see the picture, hear the word, tap its first letter
+function firstSoundTask(w, key, done) {
+  const first = tilesOf(w)[0]; const opts = shuffle([first].concat(shuffle(LETTERS.filter(l => l !== first && l !== w[0])).slice(0, 2))); let tries = 0;
+  render(`${session('What sound does it start with?')}<div class="card task"><div class="pic" data-act="hear">${PICS[w]}</div><div class="opts">${opts.map(o => `<button class="opt letter" data-act="pick" data-v="${o}">${o}</button>`).join('')}</div></div>`, {
+    home, buddy() { happy(); }, hear() { say(w, {rate: .75}); },
+    pick(el) { if (el.dataset.v === first) { el.classList.add('right'); if (!tries) mark(key, true); addCandy(1, el); sound(first, () => say(w)); setTimeout(done, 1500); }
+      else { tries++; if (tries === 1) mark(key, false); wrongFx(el); setTimeout(() => sound(first), 600); if (tries >= 2) app.querySelector(`[data-v="${first}"]`).classList.add('hint'); } }
+  });
+  setTimeout(() => say(w + '. What sound does ' + w + ' start with?', {rate: .85}), 300);
+}
+// HEART WORDS: words we know by heart
+function heartIntro(h, key) {
+  render(`${session('This is a heart word. We know it by heart!')}<div class="card task"><div class="heartw" data-act="hear">${esc(h)}</div><p class="muted">Tap the word to hear it. Say it with me!</p><button class="btn" data-act="ok">I know it! ❤️</button></div>`, {
+    home, buddy() { happy(); }, hear() { say(h, {rate: .8}); }, ok(el) { item(key).seen = 1; save(); addCandy(1, el); setTimeout(() => heartQuiz(h, key), 900); }
+  });
+  setTimeout(() => say('This is a heart word. ' + h + '. We just know it by heart! Say it with me: ' + h + '.', {rate: .85}), 300);
+}
+function heartQuiz(h, key) {
+  const all = UNITS.flatMap(u => u.hearts || []); const opts = shuffle([h].concat(shuffle(all.filter(x => x !== h)).slice(0, 2))); let tries = 0;
+  render(`${session('Find the heart word!')}<div class="card task"><button class="ear" data-act="hear" aria-label="Hear the word">🔊</button><div class="opts">${opts.map(o => `<button class="opt word" data-act="pick" data-v="${esc(o)}">${esc(o)}</button>`).join('')}</div></div>`, {
+    home, buddy() { happy(); }, hear() { say(h, {rate: .8}); },
+    pick(el) { if (el.dataset.v === h) { el.classList.add('right'); if (!tries) mark(key, true); addCandy(1, el); say(pick(PRAISE)); setTimeout(next, 1100); }
+      else { tries++; if (tries === 1) mark(key, false); wrongFx(el); setTimeout(() => say(h, {rate: .8}), 500); if (tries >= 2) app.querySelector(`[data-v="${CSS.escape(h)}"]`).classList.add('hint'); } }
+  });
+  setTimeout(() => say('Find the word: ' + h, {rate: .85}), 300);
+}
+// LETTER sound practice (gaps from the sound check)
+function letterTask(L, key) {
+  const opts = shuffle([L].concat(shuffle(LETTERS.filter(x => x !== L)).slice(0, 2))); let tries = 0;
+  render(`${session('Which letter makes this sound?')}<div class="card task"><button class="ear" data-act="hear" aria-label="Hear the sound">🔊</button><p class="muted">Like in <b>${esc(EXAMPLE[L])}</b></p><div class="opts">${opts.map(o => `<button class="opt letter" data-act="pick" data-v="${o}">${o}</button>`).join('')}</div></div>`, {
+    home, buddy() { happy(); }, hear() { sound(L); },
+    pick(el) { if (el.dataset.v === L) { el.classList.add('right'); mark(key, !tries); if (!tries && item(key).right >= 2) { S.letters.gaps = (S.letters.gaps || []).filter(x => x !== L); save(); } addCandy(1, el); sound(L, () => say(EXAMPLE[L])); setTimeout(next, 1500); }
+      else { tries++; wrongFx(el); setTimeout(() => sound(L), 500); if (tries >= 2) app.querySelector(`[data-v="${L}"]`).classList.add('hint'); } }
+  });
+  setTimeout(() => say('Which letter says...', {onend: () => setTimeout(() => sound(L), 150)}), 250);
+}
+// TRACE: follow the dotted letter with a finger, stroke by stroke
+function traceTask(L, done) {
+  const strokes = STROKES[L] || STROKES.a; let si = 0;
+  render(`${session('Trace the letter! Start at the green dot.')}<div class="card task"><div class="row" style="justify-content:center"><span class="tile vow" style="pointer-events:none">${L}</span><button class="ear" data-act="hear" aria-label="Hear the sound">🔊</button></div>
+  <div class="tracewrap" id="tw"><svg viewBox="0 0 100 140" id="tsvg"><line x1="6" y1="56" x2="94" y2="56" stroke="#f6d9e6" stroke-width="1" stroke-dasharray="3 3"/><line x1="6" y1="110" x2="94" y2="110" stroke="#e7b9cd" stroke-width="1.4"/>
+  ${strokes.map((d, i) => `<path id="st${i}" d="${d}" fill="none" stroke="#f3c6da" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="0.1 6"/>`).join('')}<circle id="dot" r="6" fill="#5ed3b5"/><path id="arrow" fill="#5ed3b5"/></svg><canvas id="tc"></canvas></div>
+  <button class="linkish" data-act="again">Start again</button></div>`, {
+    home, buddy() { happy(); }, hear() { sound(L); }, again() { traceTask(L, done); }
+  });
+  const svg = document.getElementById('tsvg'), cv = document.getElementById('tc'), ctx = cv.getContext('2d'); const box = cv.getBoundingClientRect(); const dpr = window.devicePixelRatio || 1;
+  cv.width = box.width * dpr; cv.height = box.height * dpr; ctx.scale(dpr, dpr); ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.lineWidth = Math.max(10, box.width / 14); ctx.strokeStyle = '#ff7aa8';
+  const scale = box.width / 100; let guide = [], hit = [], drawing = false, last = null;
+  const setup = () => { const p = document.getElementById('st' + si); p.setAttribute('stroke', '#ffb3cf'); const len = p.getTotalLength(); guide = []; for (let d = 0; d <= len; d += 3) { const q = p.getPointAtLength(d); guide.push([q.x, q.y]); } hit = guide.map(() => false);
+    const s = guide[0], n = guide[Math.min(4, guide.length - 1)]; const dot = document.getElementById('dot'); dot.setAttribute('cx', s[0]); dot.setAttribute('cy', s[1]);
+    const ang = Math.atan2(n[1] - s[1], n[0] - s[0]); const ax = s[0] + Math.cos(ang) * 12, ay = s[1] + Math.sin(ang) * 12; const tri = [[ax + Math.cos(ang) * 6, ay + Math.sin(ang) * 6], [ax + Math.cos(ang + 2.4) * 5, ay + Math.sin(ang + 2.4) * 5], [ax + Math.cos(ang - 2.4) * 5, ay + Math.sin(ang - 2.4) * 5]];
+    document.getElementById('arrow').setAttribute('d', 'M' + tri.map(t => t.join(' ')).join(' L') + ' Z'); };
+  const pt = e => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left), (e.clientY - r.top)]; };
+  const touch = (x, y) => { const gx = x / scale, gy = y / scale; let near = false; guide.forEach((g, i) => { if (Math.hypot(g[0] - gx, g[1] - gy) < 11) { hit[i] = true; near = true; } }); return near; };
+  let off = 0, total = 0;
+  cv.addEventListener('pointerdown', e => { e.preventDefault(); if (si >= strokes.length) return; drawing = true; last = pt(e); off = 0; total = 0; const g0 = guide[0]; if (Math.hypot(g0[0] - last[0] / scale, g0[1] - last[1] / scale) > 18) { line('Start at the green dot!'); drawing = false; return; } touch(...last); try { cv.setPointerCapture(e.pointerId); } catch (_) {} });
+  cv.addEventListener('pointermove', e => { if (!drawing) return; e.preventDefault(); const p = pt(e); ctx.beginPath(); ctx.moveTo(...last); ctx.lineTo(...p); ctx.stroke(); last = p; total++; if (!touch(...p)) off++; });
+  const end = () => { if (!drawing || si >= strokes.length) return; drawing = false; const cover = hit.filter(Boolean).length / hit.length;
+    if (cover >= .8 && off <= Math.max(6, total * .35)) { document.getElementById('st' + si).setAttribute('stroke', '#5ed3b5'); document.getElementById('st' + si).removeAttribute('stroke-dasharray'); si++; chime(); sprinkle(cv);
+      if (si >= strokes.length) { S.traced[L] = (S.traced[L] || 0) + 1; save(); document.getElementById('dot').remove(); document.getElementById('arrow').remove(); addCandy(2, cv); line(pick(PRAISE) + ' You wrote ' + L + '!'); say(pick(PRAISE) + ' You wrote the letter ' + L + '!'); setTimeout(done, 1700); }
+      else { ctx.clearRect(0, 0, box.width, box.height); setup(); line('Now the next line! Start at the green dot.'); } }
+    else { ctx.clearRect(0, 0, box.width, box.height); hit = hit.map(() => false); line(cover < .8 ? 'Keep going all the way along the dots!' : 'Stay on the dots. Try again!'); } };
+  cv.addEventListener('pointerup', end); cv.addEventListener('pointercancel', end); cv.addEventListener('pointerleave', end);
+  setup(); setTimeout(() => say('Trace the letter ' + L + '. Start at the green dot.', {rate: .85}), 300);
+}
+
+// ---------- grown-ups ----------
+function gate() {
+  const a = 3 + Math.floor(Math.random() * 6), b = 4 + Math.floor(Math.random() * 5);
+  render(`${topBar('This part is for grown-ups.')}<div class="card"><h2>Grown-ups only</h2><p>What is ${a} × ${b}?</p><form class="row" data-act="ok"><input id="ga" inputmode="numeric" style="font-size:26px;width:120px;padding:10px;border-radius:14px;border:2px solid var(--line)" aria-label="Answer"><button class="btn small">Open</button></form><p><button class="linkish" data-act="home">Back</button></p></div>`, {home, ok() { if (+document.getElementById('ga').value === a * b) grown(); else home(); }});
+  app.querySelector('form').addEventListener('submit', e => { e.preventDefault(); H.ok(); });
+}
+function grown(msg) {
+  hush();
+  const words = UNITS.slice(1).flatMap((u, i) => unitWords(i + 1)); const known = words.filter(w => learned('w:' + w)).length;
+  const hearts = UNITS.flatMap(u => u.hearts || []); const hk = hearts.filter(h => learned('h:' + h)).length;
+  const hard = Object.entries(S.items).filter(([k, x]) => x.wrong >= 2).sort((a, b) => b[1].wrong - a[1].wrong).slice(0, 8).map(([k]) => k.split(':')[1]);
+  const recN = PHON.filter(p => SOUNDS[p]).length;
+  render(`${topBar('Hello, grown-up!')}<div class="card"><div class="row between"><h2>Progress</h2><button class="btn small ghost" data-act="home">Back to the game</button></div>
+  <div class="row" style="gap:18px;font-size:18px"><span>🍬 ${S.candies} candies</span><span>📖 ${known} of ${words.length} words read and spelled</span><span>❤️ ${hk} of ${hearts.length} heart words</span><span>✏️ ${Object.keys(S.traced).length} of 26 letters traced</span><span>🔥 ${S.streak}-day streak</span></div>
+  <p class="muted" style="font-size:16px">Now at: <b>${esc(UNITS[S.stop].name)}</b>. ${S.checked ? 'Sounds to practise from the sound check: ' + ((S.letters.gaps || []).join(', ') || 'none') + '.' : 'She has not done the sound check yet.'}${hard.length ? ' Tricky so far: ' + hard.join(', ') + '.' : ''}</p>
+  <div class="row"><span>Candies per day:</span>${[10, 20, 30].map(n => `<button class="btn small ${S.goal === n ? '' : 'ghost'}" data-act="goal" data-n="${n}">${n}</button>`).join('')}</div>
+  <div class="row" style="margin-top:10px"><span>Sprinkles talks in the bubble:</span><button class="btn small ${S.talk !== false ? '' : 'ghost'}" data-act="talk">${S.talk !== false ? 'On' : 'Off'}</button></div></div>
+  <div class="card"><h2>Record the letter sounds (${recN} of ${PHON.length})</h2><p class="muted" style="font-size:16px">The iPad’s voice can say letter <i>names</i> but not pure <i>sounds</i>. Tap <b>Record</b> and say just the sound, short and clean: <b>/s/</b> = “sss”, not “ess”; <b>/b/</b> = a quick “b”, not “buh”. Recording takes 1.5 seconds. Until a sound is recorded, the robot voice tries its best.</p>
+  <p id="rmsg" class="muted">${esc(msg || '')}</p>
+  <div class="rec">${PHON.map(p => `<div><b>${p}</b> <span class="muted" style="font-size:14px">as in ${esc(EXAMPLE[p])}</span><div class="row" style="gap:6px;margin-top:6px"><button class="btn small" data-act="rec" data-p="${p}" style="padding:6px 14px">● Rec</button>${SOUNDS[p] ? `<button class="btn small ghost" data-act="play" data-p="${p}" style="padding:6px 12px">▶</button><span class="ok">✓</span>` : ''}</div></div>`).join('')}</div></div>
+  <div class="card"><h2>Backup</h2><p class="muted" style="font-size:16px">Progress lives on this iPad only. Copy this text somewhere safe; paste it back to restore. (Voice recordings are not in the backup.)</p><textarea id="bk" rows="3" readonly>${esc(JSON.stringify(S))}</textarea>
+  <textarea id="rs" rows="2" placeholder="Paste a backup here" style="margin-top:8px"></textarea><div class="row" style="margin-top:8px"><button class="btn small ghost" data-act="restore">Restore</button><button class="btn small ghost" data-act="redo">Redo sound check</button><button class="btn small ghost" data-act="day">Pretend it’s tomorrow (testing)</button><button class="btn small ghost" data-act="reset">Start over</button></div></div>`, {
+    home, goal(el) { S.goal = +el.dataset.n; save(); grown(); }, talk() { S.talk = S.talk === false; save(); grown(); },
+    play(el) { sound(el.dataset.p); }, rec(el) { record(el.dataset.p, el); },
+    restore() { try { const s = JSON.parse(document.getElementById('rs').value); if (!s || !s.v) throw 0; S = Object.assign(fresh(), s); save(); grown('Restored!'); } catch (e) { grown('That backup text did not work.'); } },
+    redo() { S.checked = false; save(); soundCheck(); }, day() { S.offset = (S.offset || 0) + 1; save(); grown('It is now ' + today() + ' for testing.'); },
+    reset(el) { if (el.dataset.sure) { localStorage.removeItem(KEY); S = fresh(); save(); home(); } else { el.dataset.sure = 1; el.textContent = 'Tap again to erase everything'; } }
+  });
+}
+async function record(p, el) {
+  const m = document.getElementById('rmsg');
+  if (!navigator.mediaDevices || !window.MediaRecorder) { m.textContent = 'This browser cannot record. Try Safari on the iPad.'; return; }
+  let stream; try { stream = await navigator.mediaDevices.getUserMedia({audio: true}); } catch (e) { m.textContent = 'Microphone not allowed. Allow it for this website in Settings, then try again.'; return; }
+  const type = ['audio/mp4', 'audio/webm', 'audio/aac'].find(t => MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(t));
+  const rec = new MediaRecorder(stream, type ? {mimeType: type} : undefined); const chunks = [];
+  rec.ondataavailable = e => { if (e.data.size) chunks.push(e.data); };
+  rec.onstop = () => { stream.getTracks().forEach(t => t.stop()); const blob = new Blob(chunks, {type: rec.mimeType || type || 'audio/mp4'}); const fr = new FileReader();
+    fr.onload = () => { SOUNDS[p] = fr.result; if (!saveSounds()) { delete SOUNDS[p]; grown('The iPad’s storage for this website is full; that recording was not saved.'); return; } grown('Saved /' + p + '/. Tap ▶ to check it.'); setTimeout(() => sound(p), 300); }; fr.readAsDataURL(blob); };
+  el.textContent = '🎙 Speak now…'; el.style.background = '#e0524c'; m.textContent = 'Recording /' + p + '/ …'; rec.start(); setTimeout(() => { try { rec.stop(); } catch (e) {} }, 1500);
+}
+
+home();
+}
+</script>
+</body>
+</html>
