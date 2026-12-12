@@ -99,6 +99,8 @@ h2{font-size:26px;margin:0 0 10px;font-weight:600}
 .reveal .card{max-width:420px;width:100%;text-align:center;animation:pop .5s ease}
 @keyframes pop{0%{transform:scale(.4)}70%{transform:scale(1.08)}100%{transform:scale(1)}}
 .friend{font-size:120px;line-height:1;margin:10px 0;animation:jump 1s ease infinite}
+.gcards{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin:12px 0}.gcard{background:#fff8fb;border-radius:26px;padding:12px;box-shadow:0 5px 0 var(--line)}.gcard.ok{background:#e7fbf5}.gpic{font-size:64px;border:0;background:none;cursor:pointer;line-height:1.1}.gtxt{font-size:19px;font-weight:600;margin:2px 0 8px}
+.mic{width:84px;height:84px;border-radius:50%;border:0;background:var(--pink);color:#fff;font-size:40px;box-shadow:0 6px 0 var(--pinkd);cursor:pointer}.mic.on{background:#e0524c;animation:jarpop 1s infinite}.gok{font-size:30px}.gday{padding:10px 0;border-bottom:2px solid var(--line)}
 .album{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px}
 .album div{background:#fff;border-radius:20px;box-shadow:0 4px 0 var(--line);text-align:center;padding:8px 4px;font-size:13px}
 .album div span{display:block;font-size:44px}.album div.no span{filter:grayscale(1) opacity(.25)}
@@ -253,12 +255,80 @@ function giveFriend(why, then) {
   ov.querySelector('[data-x=ok]').onclick = () => { ov.remove(); then && then(); };
 }
 
+// ---------- thankful time: 3 things she is thankful for, in her own voice ----------
+const GPROMPTS = [['👨‍👩‍👧', 'Someone in your family'], ['🧸', 'A toy you love'], ['🍓', 'A yummy food'], ['🌳', 'Something outside'], ['😊', 'A friend'], ['🐶', 'An animal'], ['🎨', 'Something fun you did'], ['🏫', 'Something at school'], ['💪', 'Something you are good at'], ['🏠', 'Something at home'], ['🌈', 'Something that made you happy'], ['🤗', 'Someone who helped you']];
+const G = () => (S.grat = S.grat || {shown: '', days: {}, paid: {}});
+const gratDone = d => (G().days[d || today()] || []).length >= 3;
+function dayPrompts(d) { let h = 0; for (const c of d) h = (h * 31 + c.charCodeAt(0)) >>> 0; const a = GPROMPTS.slice(), out = []; while (out.length < 3) { h = (h * 1103515245 + 12345) >>> 0; out.push(a.splice(h % a.length, 1)[0]); } return out; }
+const niceDate = d => { try { return new Date(d + 'T12:00:00').toLocaleDateString('en-US', {weekday: 'long', month: 'short', day: 'numeric'}); } catch (e) { return d; } };
+const IDB = {db: null,
+  open() { return new Promise((res, rej) => { if (this.db) return res(this.db); try { const r = indexedDB.open('sugar-grat', 1); r.onupgradeneeded = () => r.result.createObjectStore('clips'); r.onsuccess = () => { this.db = r.result; res(this.db); }; r.onerror = () => rej(r.error); } catch (e) { rej(e); } }); },
+  async put(k, v) { const db = await this.open(); return new Promise((res, rej) => { const tx = db.transaction('clips', 'readwrite'); tx.objectStore('clips').put(v, k); tx.oncomplete = () => res(); tx.onerror = () => rej(tx.error); }); },
+  async get(k) { const db = await this.open(); return new Promise(res => { const q = db.transaction('clips').objectStore('clips').get(k); q.onsuccess = () => res(q.result || null); q.onerror = () => res(null); }); }};
+async function playClip(k, done) { try { const v = await IDB.get(k); if (!v) { done && done(); return; } const a = audio(); SAYID++; try { speechSynthesis.cancel(); } catch (e) {} a.onended = () => done && done(); a.onerror = () => done && done(); a.src = v; const p = a.play(); if (p && p.catch) p.catch(() => done && done()); } catch (e) { done && done(); } }
+let REC = null;
+async function startClip(maxMs, onDone, onFail) {
+  if (!navigator.mediaDevices || !window.MediaRecorder) return onFail('nomic');
+  let stream; try { stream = await navigator.mediaDevices.getUserMedia({audio: true}); } catch (e) { return onFail('denied'); }
+  const type = ['audio/mp4', 'audio/webm', 'audio/aac'].find(t => MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(t));
+  const rec = new MediaRecorder(stream, type ? {mimeType: type} : undefined), chunks = [], t0 = Date.now();
+  rec.ondataavailable = e => { if (e.data.size) chunks.push(e.data); };
+  rec.onstop = () => { stream.getTracks().forEach(t => t.stop()); REC = null; if (Date.now() - t0 < 900) return onFail('short'); const fr = new FileReader(); fr.onload = () => onDone(fr.result); fr.readAsDataURL(new Blob(chunks, {type: rec.mimeType || type || 'audio/mp4'})); };
+  REC = rec; rec.start(); setTimeout(() => { if (REC === rec) try { rec.stop(); } catch (e) {} }, maxMs);
+}
+const stopClip = () => { if (REC) try { REC.stop(); } catch (e) {} };
+function gratScreen(first) {
+  hush(); const t = today(), ps = dayPrompts(t); if (first) { G().shown = t; save(); }
+  const got = [false, false, false];
+  const card = i => `<div class="gcard" id="gc${i}"><button class="gpic" data-act="say" data-i="${i}" aria-label="${esc(ps[i][1])}">${ps[i][0]}</button><div class="gtxt">${esc(ps[i][1])}</div>
+    <div class="row" style="justify-content:center;gap:10px"><button class="mic" data-act="mic" data-i="${i}" aria-label="Record">🎤</button><button class="btn small ghost" data-act="play" data-i="${i}" id="gpl${i}" style="display:none">▶</button><span class="gok" id="gok${i}"></span></div>
+    <button class="linkish" data-act="said" data-i="${i}" id="gsd${i}" style="display:none;font-size:15px">I said it to a grown-up</button></div>`;
+  render(`${topBar('Before we play, tell me 3 things you are thankful for!')}<div class="card center"><h1>💗 Thankful time</h1>
+  <p class="muted" style="margin:0 0 6px">Tap the 🎤 and say: <b>“I’m thankful for … because …”</b></p>
+  <div class="gcards">${[0, 1, 2].map(card).join('')}</div>
+  <button class="btn wide" data-act="done" id="gdone" disabled style="opacity:.45">Done! 🍬 +5 candies</button>
+  ${first ? '<p><button class="linkish" data-act="skip">Not today</button></p>' : '<p><button class="linkish" data-act="home">Back</button></p>'}</div>`, {
+    home, skip() { home(true); }, buddy() { happy(); },
+    say(el) { const p = ps[+el.dataset.i]; say(p[1] + '. Say: I am thankful for... because...', {rate: .85}); },
+    play(el) { playClip(t + '-' + el.dataset.i); },
+    mic(el) {
+      const i = +el.dataset.i;
+      if (REC) { stopClip(); return; }
+      el.classList.add('on'); el.textContent = '⏹'; line('I’m listening! Tap again when you finish.');
+      startClip(10000, async data => { el.classList.remove('on'); el.textContent = '🎤';
+          try { await IDB.put(t + '-' + i, data); } catch (e) { line('Hmm, I could not save that. Try again.'); return; }
+          mark3(i, true); line(pick(['Lovely!', 'That is so kind!', 'Beautiful!', 'Aww, thank you!'])); },
+        why => { el.classList.remove('on'); el.textContent = '🎤';
+          if (why === 'short') { line('That was very short. Tap the mic and say your whole sentence!'); return; }
+          line('The microphone is not working. You can say it to a grown-up!'); document.getElementById('gsd' + i).style.display = ''; });
+    },
+    said(el) { mark3(+el.dataset.i, false); line('Thank you for sharing!'); },
+    done(el) {
+      if (got.some(x => !x)) return;
+      G().days[t] = ps.map((p, i) => ({p: p[1], e: p[0], clip: got[i] === 'clip'})); const paid = G().paid[t]; G().paid[t] = true; save();
+      if (!paid) addCandy(5, el, true);
+      setTimeout(() => { render(`${topBar('Thank you! I saved them in your thankful jar.')}<div class="card center"><div class="friend">💗</div><h1>Thank you!</h1><p>Your 3 thankful things are in your thankful jar.</p><div class="row" style="justify-content:center"><button class="btn" data-act="home">Let’s play!</button><button class="btn ghost" data-act="jar">💗 Thankful jar</button></div></div>`, {home, jar: gratBank, buddy() { happy(); }}); say('Thank you! That was lovely.'); }, 900);
+    }
+  });
+  function mark3(i, clip) { got[i] = clip ? 'clip' : 'said'; document.getElementById('gok' + i).textContent = '✅'; document.getElementById('gc' + i).classList.add('ok'); if (clip) document.getElementById('gpl' + i).style.display = '';
+    const d = document.getElementById('gdone'); if (got.every(Boolean)) { d.disabled = false; d.style.opacity = 1; sprinkle(d); } }
+  setTimeout(() => line('Before we play, tell me 3 things you are thankful for! Tap the microphone and say: I am thankful for, because.'), 300);
+}
+function gratBank() {
+  hush(); const ds = Object.keys(G().days).sort().reverse();
+  render(`${topBar('Here are all the things you are thankful for!')}<div class="card"><div class="row between"><h2>💗 My thankful jar</h2><button class="btn small ghost" data-act="home">Home</button></div>
+  ${gratDone() ? '' : '<button class="btn wide" data-act="add" style="margin:6px 0 12px">Add today’s 3 thankful things</button>'}
+  ${ds.length ? ds.map(d => `<div class="gday"><b>${esc(niceDate(d))}</b><div class="row" style="gap:10px;margin-top:6px">${G().days[d].map((x, i) => `<button class="btn small ghost" data-act="${x.clip ? 'play' : 'none'}" data-k="${d}-${i}" title="${esc(x.p)}">${x.e} ${x.clip ? '▶' : '💬'}</button>`).join('')}</div></div>`).join('') : '<p class="muted">Your thankful things will appear here.</p>'}</div>`,
+  {home, add() { gratScreen(false); }, play(el) { playClip(el.dataset.k); }, none() { line('You said that one to a grown-up!'); }, buddy() { happy(); }});
+}
+function gratMemory() { const ks = []; Object.keys(G().days).filter(d => d < today()).forEach(d => G().days[d].forEach((x, i) => { if (x.clip) ks.push(d + '-' + i); })); if (!ks.length) return; const k = pick(ks); say('Remember what you were thankful for?', {onend: () => setTimeout(() => playClip(k), 200)}); }
 // ---------- home ----------
 function unitWords(u) { return (UNITS[u].words || '').split(' ').filter(Boolean); }
 function unitKeys(u) { return unitWords(u).map(w => 'w:' + w).concat((UNITS[u].hearts || []).map(h => 'h:' + h)); }
 function unitDone(u) { if (UNITS[u].check) return !!S.checked; return unitKeys(u).every(learned); }
-function home() {
+function home(skipGrat) {
   hush(); rollDay();
+  if (S.checked && skipGrat !== true && G().shown !== today() && !gratDone()) return gratScreen(true);
   if (checkStop()) return giveFriend('You reached ' + UNITS[S.stop].name + '!', home);
   const jarsNow = Math.floor(S.dayC / S.goal), g = jarsNow ? (S.dayC % S.goal) / S.goal * 100 : (S.dayC >= S.goal ? (S.dayC % S.goal) / S.goal * 100 : Math.min(100, S.dayC / S.goal * 100));
   render(`${topBar(S.checked ? pick(['Ready for candy?', 'Let’s read some words!', 'I love reading with you!']) : 'Hi! I’m Sprinkles. Let’s play!')}
@@ -268,7 +338,9 @@ function home() {
   <div class="path">${UNITS.map((u, i) => { const done = unitDone(i), now = i === S.stop, locked = i > S.stop; const keys = unitKeys(i);
     return `<button class="stop ${done ? 'done' : ''} ${now ? 'now' : ''} ${locked ? 'locked' : ''}" data-act="stop" data-i="${i}"><span class="ic">${locked ? '🔒' : done ? '✅' : u.ic}</span><span style="flex:1"><b>${esc(u.name)}</b>
     <span class="muted" style="font-size:16px">${u.check ? 'Letter sounds' : esc(unitWords(i).slice(0, 4).join(' · ')) + ' …'}</span>${keys.length && !locked ? `<span class="dots">${keys.map(k => `<i class="${learned(k) ? 'on' : ''}"></i>`).join('')}</span>` : ''}</span></button>`; }).join('')}</div>
+  ${S.checked ? `<div class="row" style="justify-content:center;margin:6px 0 12px"><button class="btn ghost" data-act="gjar">💗 Thankful jar${gratDone() ? '' : ' · add today’s'}</button>${Object.keys(G().days).some(d => d < today()) ? '<button class="btn ghost" data-act="gmem">💗 Hear a thankful memory</button>' : ''}</div>` : ''}
   <div class="row between"><button class="btn ghost small" data-act="album">🎁 Candy friends (${S.friends.length})</button><button class="btn ghost small" data-act="grown">Grown-ups</button></div>`, {
+    gjar() { gratDone() ? gratBank() : gratScreen(false); }, gmem() { gratMemory(); },
     play() { start(); }, album, grown: gate, buddy() { happy(); line(pick(['Tee hee!', 'That tickles!', 'Sprinkle sprinkle!', 'I’m sweet on you!'])); },
     stop(el) { const i = +el.dataset.i; if (i > S.stop) { line('Finish ' + UNITS[S.stop].name + ' first!'); return; } if (UNITS[i].check) { soundCheck(); return; } start(i); }
   });
