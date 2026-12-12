@@ -173,7 +173,10 @@ const dayNum = s => Math.round(new Date(s + 'T12:00:00').getTime() / 864e5);
 const pick = a => a[Math.floor(Math.random() * a.length)];
 const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
-function rollDay() { const t = today(); if (S.day !== t) { S.day = t; S.dayC = 0; S.goalDone = false; } }
+function rollDay() { const t = today(); if (S.day !== t) { S.day = t; S.dayC = 0; S.goalDone = false; S.jars = 0; } if (S.jars == null) S.jars = Math.floor((S.dayC || 0) / S.goal); }
+const MAXJARFRIENDS = 3;
+// move on to the next candy house as soon as this one is finished
+function checkStop() { if (S.stop >= 1 && S.stop < UNITS.length - 1 && unitDone(S.stop)) { S.stop++; save(); return true; } return false; }
 function bumpStreak() { const t = today(); if (S.lastDay === t) return; S.streak = S.lastDay && dayNum(t) - dayNum(S.lastDay) === 1 ? S.streak + 1 : 1; S.lastDay = t; }
 const item = k => S.items[k] || (S.items[k] = {box: 0, due: '', right: 0, wrong: 0, spell: 0, seen: 0});
 const INTERVAL = [0, 1, 2, 4, 7, 14];
@@ -237,7 +240,7 @@ function addCandy(n, el, bonus) {
   if (jar && el) { const a = el.getBoundingClientRect(), b = jar.getBoundingClientRect(); const f = document.createElement('div'); f.className = 'fly'; f.textContent = pick(['🍬', '🍭', '🍫', '🧁', '🍩', '🍪']);
     f.style.left = (a.left + a.width / 2 - 20) + 'px'; f.style.top = (a.top + a.height / 2 - 20) + 'px'; document.body.appendChild(f);
     requestAnimationFrame(() => { f.style.transform = `translate(${b.left - a.left - a.width / 2 + 30}px,${b.top - a.top - a.height / 2 + 4}px) scale(.5)`; f.style.opacity = '.4'; });
-    setTimeout(() => { f.remove(); if (jc) jc.textContent = S.candies; if (jar) { jar.classList.remove('pop'); void jar.offsetWidth; jar.classList.add('pop'); } const g = document.getElementById('goalbar'); if (g) g.style.width = Math.min(100, S.dayC / S.goal * 100) + '%'; }, 720);
+    setTimeout(() => { f.remove(); if (jc) jc.textContent = S.candies; if (jar) { jar.classList.remove('pop'); void jar.offsetWidth; jar.classList.add('pop'); } const g = document.getElementById('goalbar'); if (g) g.style.width = (S.dayC >= S.goal ? (S.dayC % S.goal) / S.goal * 100 : Math.min(100, S.dayC / S.goal * 100)) + '%'; }, 720);
   } else if (jc) jc.textContent = S.candies;
 }
 function giveFriend(why, then) {
@@ -256,10 +259,11 @@ function unitKeys(u) { return unitWords(u).map(w => 'w:' + w).concat((UNITS[u].h
 function unitDone(u) { if (UNITS[u].check) return !!S.checked; return unitKeys(u).every(learned); }
 function home() {
   hush(); rollDay();
-  const g = Math.min(100, S.dayC / S.goal * 100);
+  if (checkStop()) return giveFriend('You reached ' + UNITS[S.stop].name + '!', home);
+  const jarsNow = Math.floor(S.dayC / S.goal), g = jarsNow ? (S.dayC % S.goal) / S.goal * 100 : (S.dayC >= S.goal ? (S.dayC % S.goal) / S.goal * 100 : Math.min(100, S.dayC / S.goal * 100));
   render(`${topBar(S.checked ? pick(['Ready for candy?', 'Let’s read some words!', 'I love reading with you!']) : 'Hi! I’m Sprinkles. Let’s play!')}
   <div class="card center"><h1>Sugar Sprinkle Letters</h1>
-  <div class="goal" aria-label="Today's candy goal"><i id="goalbar" style="width:${g}%"></i></div><p class="muted" style="margin:0 0 12px">${S.dayC} of ${S.goal} candies today${S.streak > 1 ? ' · 🔥 ' + S.streak + ' days in a row' : ''}</p>
+  <div class="goal" aria-label="Today's candy goal"><i id="goalbar" style="width:${g}%"></i></div><p class="muted" style="margin:0 0 12px">${jarsNow ? '🫙'.repeat(Math.min(jarsNow, 8)) + (jarsNow > 8 ? ' ×' + jarsNow : '') + ' · ' + jarsNow + (jarsNow === 1 ? ' jar' : ' jars') + ' filled today · next jar: ' + (S.dayC % S.goal) + ' of ' + S.goal : S.dayC + ' of ' + S.goal + ' candies to fill today’s jar'}${S.streak > 1 ? ' · 🔥 ' + S.streak + ' days in a row' : ''}</p>
   <button class="btn wide" data-act="play" style="font-size:30px;min-height:84px">▶ Play</button></div>
   <div class="path">${UNITS.map((u, i) => { const done = unitDone(i), now = i === S.stop, locked = i > S.stop; const keys = unitKeys(i);
     return `<button class="stop ${done ? 'done' : ''} ${now ? 'now' : ''} ${locked ? 'locked' : ''}" data-act="stop" data-i="${i}"><span class="ic">${locked ? '🔒' : done ? '✅' : u.ic}</span><span style="flex:1"><b>${esc(u.name)}</b>
@@ -321,7 +325,11 @@ function buildQueue(u) {
 }
 function next() {
   if (!T) return home();
-  if (S.dayC >= S.goal && !S.goalDone) { S.goalDone = true; save(); return giveFriend('Your candy jar is full today!', () => sessionDone(true)); }
+  if (checkStop()) { const was = T.unit; if (was === S.stop - 1) { T.unit = S.stop; T.queue = buildQueue(S.stop); } return giveFriend('You reached ' + UNITS[S.stop].name + '!', next); }
+  if (S.dayC >= S.goal * (S.jars + 1)) { S.jars++; S.goalDone = true; save();
+    if (S.jars === 1) return giveFriend('Your candy jar is full!', () => sessionDone(true));
+    if (S.jars <= MAXJARFRIENDS) return giveFriend('Jar number ' + S.jars + ' is full!', next);
+    return jarParty(next); }
   if (T.sinceTrace >= 4) { T.sinceTrace = 0; const ls = UNITS[T.unit].trace || 'a'; return traceTask(pick(ls.split('')), next); }
   if (!T.queue.length) { T.queue = buildQueue(T.unit); if (!T.queue.length) return sessionDone(false); }
   const key = T.queue.shift(); T.n++; T.sinceTrace++;
@@ -331,6 +339,13 @@ function next() {
   if (!x.seen) return readTask(val, key, () => spellTask(val, key, next));
   const r = Math.random();
   return r < .35 ? readTask(val, key, next, true) : r < .7 ? spellTask(val, key, next) : firstSoundTask(val, key, next);
+}
+function jarParty(then) {
+  const ov = document.createElement('div'); ov.className = 'reveal';
+  ov.innerHTML = `<div class="card"><h2>Jar number ${S.jars} is full!</h2><div class="friend">🫙</div><p>${S.dayC} candies today. What a reader!</p><button class="btn wide" data-x="ok">Keep going!</button></div>`;
+  document.body.appendChild(ov); chime(true); for (let k = 0; k < 3; k++) setTimeout(() => sprinkle(ov.querySelector('.friend')), k * 250);
+  setTimeout(() => say('Jar number ' + S.jars + ' is full! What a reader!'), 300);
+  ov.querySelector('[data-x=ok]').onclick = () => { ov.remove(); then && then(); };
 }
 function sessionDone(full) {
   const u = T ? T.unit : S.stop; T = null;
@@ -348,7 +363,7 @@ function mark(key, ok, spell) {
   save();
 }
 const wrongFx = (el, msg) => { el.classList.add('wob'); setTimeout(() => el.classList.remove('wob'), 500); line(msg || pick(TRYAGAIN)); };
-const session = msg => `${topBar(msg, '<button class="btn ghost small" data-act="home" style="min-height:52px">⌂</button>')}<div class="goal"><i id="goalbar" style="width:${Math.min(100, S.dayC / S.goal * 100)}%"></i></div>`;
+const session = msg => `${topBar(msg, '<button class="btn ghost small" data-act="home" style="min-height:52px">⌂</button>')}<div class="goal"><i id="goalbar" style="width:${(S.dayC >= S.goal ? (S.dayC % S.goal) / S.goal * 100 : Math.min(100, S.dayC / S.goal * 100))}%"></i></div>`;
 const tileHtml = (t, act, i, cls) => `<button class="tile ${VOWELS.has(t) ? 'vow' : ''} ${cls || ''}" data-act="${act}" data-i="${i}" aria-label="${t}">${t}</button>`;
 
 // READ: tap each letter for its sound, blend, then pick the picture
