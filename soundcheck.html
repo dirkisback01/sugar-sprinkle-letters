@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sound check</title>
+<style>
+body{font:18px/1.4 -apple-system,system-ui,sans-serif;margin:0;padding:16px;background:#fff7fb;color:#2b1c30}
+h1{font-size:26px;margin:0 0 4px}
+.t{display:flex;align-items:center;gap:10px;background:#fff;border-radius:16px;padding:10px 12px;margin:8px 0;box-shadow:0 3px 0 #f1d6e3}
+.t button{font:inherit;font-weight:700;min-width:58px;min-height:52px;border:0;border-radius:14px;background:#ff7aa8;color:#fff}
+.t span{flex:1}
+.r{font-weight:700}
+.ok{color:#14805e}.bad{color:#c0392b}
+pre{white-space:pre-wrap;font-size:13px;background:#fff;border-radius:12px;padding:10px}
+</style>
+</head>
+<body>
+<h1>🔊 Sound check</h1>
+<p>Turn off silent mode and turn the volume up. Tap each button <b>once</b>, in order, and wait 3 seconds between taps. Then take a screenshot of this whole page and send it to Claude.</p>
+<div id="tests"></div>
+<h2 style="font-size:20px">Device details</h2>
+<pre id="info"></pre>
+<script>
+const out = (i, txt, ok) => { const e = document.getElementById('r' + i); e.textContent = txt; e.className = 'r ' + (ok === true ? 'ok' : ok === false ? 'bad' : ''); };
+const ss = window.speechSynthesis;
+function speech(i, setup) {
+  if (!ss) return out(i, 'no speech engine', false);
+  const u = new SpeechSynthesisUtterance('Hello! Test number ' + i + '.');
+  const log = []; let t0 = Date.now();
+  setup && setup(u);
+  u.onstart = () => { log.push('started ' + (Date.now() - t0) + 'ms'); out(i, log.join(' · '), true); };
+  u.onend = () => { log.push('ended'); out(i, log.join(' · '), true); };
+  u.onerror = e => { log.push('ERROR: ' + (e.error || 'unknown')); out(i, log.join(' · '), false); };
+  try { ss.speak(u); log.push('sent'); out(i, log.join(' · ')); } catch (e) { out(i, 'crashed: ' + e.message, false); }
+  setTimeout(() => { if (!log.some(x => x.startsWith('started') || x.startsWith('ERROR'))) out(i, log.join(' · ') + ' · NOTHING after 3s (speaking=' + ss.speaking + ', pending=' + ss.pending + ', paused=' + ss.paused + ')', false); }, 3000);
+}
+function beepWav() { const n = 8000 * .4, b = new ArrayBuffer(44 + n * 2), v = new DataView(b); const w = (o, s) => { for (let k = 0; k < s.length; k++) v.setUint8(o + k, s.charCodeAt(k)); };
+  w(0, 'RIFF'); v.setUint32(4, 36 + n * 2, true); w(8, 'WAVEfmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true); v.setUint32(24, 8000, true); v.setUint32(28, 16000, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true); w(36, 'data'); v.setUint32(40, n * 2, true);
+  for (let k = 0; k < n; k++) v.setInt16(44 + k * 2, Math.sin(k / 8000 * 2 * Math.PI * 660) * 12000, true); return URL.createObjectURL(new Blob([b], {type: 'audio/wav'})); }
+const TESTS = [
+  ['Plain voice (no settings)', i => speech(i)],
+  ['Voice with English language set', i => speech(i, u => { u.lang = 'en-US'; })],
+  ['Voice with a chosen English voice', i => speech(i, u => { const v = ss.getVoices().find(v => v.lang === 'en-US'); if (v) u.voice = v; u.lang = 'en-US'; })],
+  ['Voice with high pitch (Squishy style)', i => speech(i, u => { u.lang = 'en-US'; u.pitch = 1.9; u.rate = 1; })],
+  ['Stop, then voice right away', i => { try { ss.cancel(); } catch (e) {} speech(i, u => { u.lang = 'en-US'; }); }],
+  ['Beep through an audio player', i => { try { const a = new Audio(beepWav()); a.onplay = () => out(i, 'playing', true); a.onerror = () => out(i, 'audio error', false); const p = a.play(); if (p && p.catch) p.catch(e => out(i, 'blocked: ' + e.name, false)); } catch (e) { out(i, 'crashed: ' + e.message, false); } }],
+  ['Beep through Web Audio', i => { try { const C = window.AudioContext || window.webkitAudioContext; const c = new C(); c.resume && c.resume(); const o = c.createOscillator(), g = c.createGain(); g.gain.value = .2; o.connect(g); g.connect(c.destination); o.start(); o.stop(c.currentTime + .4); out(i, 'sent (state: ' + c.state + ')', c.state === 'running' ? true : undefined); } catch (e) { out(i, 'crashed: ' + e.message, false); } }]
+];
+document.getElementById('tests').innerHTML = TESTS.map((t, i) => `<div class="t"><button onclick="TESTS[${i}][1](${i + 1})">${i + 1}</button><span>${t[0]}<br><span id="r${i + 1}" class="r">not tried</span></span></div>`).join('');
+function info() { const vs = ss ? ss.getVoices() : []; const en = vs.filter(v => /^en/i.test(v.lang));
+  document.getElementById('info').textContent = ['Browser: ' + navigator.userAgent, 'Speech engine: ' + (ss ? 'yes' : 'NO'), 'Voices: ' + vs.length + ' total, ' + en.length + ' English', 'English voices: ' + en.slice(0, 12).map(v => v.name + ' (' + v.lang + (v.localService ? '' : ', online') + ')').join(', '), 'Silent-mode API: ' + (navigator.audioSession ? 'yes' : 'no'), 'Home-screen app: ' + (navigator.standalone ? 'yes' : 'no')].join('\n'); }
+info(); if (ss) { ss.onvoiceschanged = info; setTimeout(info, 1000); }
+</script>
+</body>
+</html>
