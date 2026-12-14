@@ -186,6 +186,30 @@ const learned = k => { const x = S.items[k]; return !!x && x.right >= 2 && (k[0]
 
 // ---------- sound ----------
 let AUD = null; const audio = () => AUD || (AUD = new Audio());
+// ---------- iPhone / iPad sound unlock ----------
+// iOS only lets a website start speech and sound inside a tap. On the very first tap we
+// speak a silent space, wake the sound engine and play a silent clip, so later speech works.
+const SILENT = 'data:audio/wav;base64,UklGRmQGAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YUAGAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA';
+let UNLOCKED = false, SILENT_EL = null;
+function unlockSound() {
+  if (UNLOCKED) return; UNLOCKED = true;
+  try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}
+  try { const ss = window.speechSynthesis; ss.cancel(); const u = new SpeechSynthesisUtterance(' '); u.volume = 0.01; ss.speak(u); } catch (e) {}
+  try { const C = window.AudioContext || window.webkitAudioContext; if (C) { window.__AC = window.__AC || new C(); const ctx = window.__AC; if (ctx.resume) ctx.resume(); const b = ctx.createBuffer(1, 1, 22050), s = ctx.createBufferSource(); s.buffer = b; s.connect(ctx.destination); s.start(0); } } catch (e) {}
+  try { SILENT_EL = new Audio(SILENT); SILENT_EL.setAttribute('playsinline', ''); const p = SILENT_EL.play(); if (p && p.catch) p.catch(() => {}); } catch (e) {}
+}
+['touchend', 'pointerup', 'mousedown', 'keydown'].forEach(ev => document.addEventListener(ev, unlockSound, {capture: true, passive: true}));
+// speak now (inside the tap); if it has not started after a moment, try once more
+function speakNow(ss, u, id, started) {
+  try { if (ss.speaking || ss.pending) ss.cancel(); if (ss.paused && ss.resume) ss.resume(); } catch (e) {}
+  ss.speak(u);
+  setTimeout(() => { if (!started() && id === SAYID) { try { ss.cancel(); ss.speak(u); } catch (e) {} } }, 700);
+}
+function soundReport() {
+  const ss = window.speechSynthesis, vs = ss ? ss.getVoices() : [];
+  return [['Speech engine', ss ? 'yes' : 'NO'], ['Voices on this device', vs.length + ' (' + vs.filter(v => /^en/i.test(v.lang)).length + ' English)'], ['Sound unlocked by a tap', UNLOCKED ? 'yes' : 'not yet: tap anything'],
+    ['Silent-mode override', navigator.audioSession ? 'supported' : 'not supported on this iOS'], ['Browser', /CriOS/.test(navigator.userAgent) ? 'Chrome on iPhone/iPad' : /iPhone|iPad|Macintosh/.test(navigator.userAgent) && 'ontouchend' in document ? 'Safari on iPhone/iPad' : 'other']];
+}
 let SAYID = 0, HINTED = 0;
 function say(text, opts) {
   opts = opts || {};
@@ -193,8 +217,7 @@ function say(text, opts) {
     const vs = ss.getVoices(); const v = vs.find(v => v.lang === 'en-US' && /samantha|ava|allison|google us/i.test(v.name)) || vs.find(v => v.lang === 'en-US'); if (v) u.voice = v;
     const id = ++SAYID; let started = false; try { u.addEventListener('start', () => { started = true; }); } catch (e) {}
     if (opts.onend) { u.onend = opts.onend; u.onerror = opts.onend; }
-    const busy = ss.speaking || ss.pending; if (busy) ss.cancel(); try { ss.resume && ss.resume(); } catch (e) {}
-    if (busy) setTimeout(() => { if (id === SAYID) ss.speak(u); }, 90); else ss.speak(u);
+    speakNow(ss, u, id, () => started);
     setTimeout(() => { if (!started && id === SAYID) { noSoundHint(); if (opts.onend) opts.onend(); } }, 2500);
     return u; } catch (e) { noSoundHint(); if (opts.onend) setTimeout(opts.onend, 300); return null; }
 }
@@ -215,7 +238,7 @@ function noSoundHint() {
   d.querySelector('button').onclick = () => d.remove(); document.body.appendChild(d); setTimeout(() => d.remove(), 12000);
 }
 let AC = null;
-function chime(up) { try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); const t = AC.currentTime; (up ? [660, 880, 1320] : [523, 784]).forEach((f, i) => { const o = AC.createOscillator(), g = AC.createGain(); o.type = 'triangle'; o.frequency.value = f; g.gain.setValueAtTime(.0001, t + i * .09); g.gain.exponentialRampToValueAtTime(.18, t + i * .09 + .02); g.gain.exponentialRampToValueAtTime(.0001, t + i * .09 + .35); o.connect(g); g.connect(AC.destination); o.start(t + i * .09); o.stop(t + i * .09 + .4); }); } catch (e) {} }
+function chime(up) { try { AC = AC || window.__AC || new (window.AudioContext || window.webkitAudioContext)(); const t = AC.currentTime; (up ? [660, 880, 1320] : [523, 784]).forEach((f, i) => { const o = AC.createOscillator(), g = AC.createGain(); o.type = 'triangle'; o.frequency.value = f; g.gain.setValueAtTime(.0001, t + i * .09); g.gain.exponentialRampToValueAtTime(.18, t + i * .09 + .02); g.gain.exponentialRampToValueAtTime(.0001, t + i * .09 + .35); o.connect(g); g.connect(AC.destination); o.start(t + i * .09); o.stop(t + i * .09 + .4); }); } catch (e) {} }
 try { speechSynthesis.getVoices(); speechSynthesis.onvoiceschanged = () => {}; } catch (e) {}
 
 // ---------- rendering ----------
@@ -563,9 +586,15 @@ function grown(msg) {
   <div class="card"><h2>Record the letter sounds (${recN} of ${PHON.length})</h2><p class="muted" style="font-size:16px">The iPad’s voice can say letter <i>names</i> but not pure <i>sounds</i>. Tap <b>Record</b> and say just the sound, short and clean: <b>/s/</b> = “sss”, not “ess”; <b>/b/</b> = a quick “b”, not “buh”. Recording takes 1.5 seconds. Until a sound is recorded, the robot voice tries its best.</p>
   <p id="rmsg" class="muted">${esc(msg || '')}</p>
   <div class="rec">${PHON.map(p => `<div><b>${p}</b> <span class="muted" style="font-size:14px">as in ${esc(EXAMPLE[p])}</span><div class="row" style="gap:6px;margin-top:6px"><button class="btn small" data-act="rec" data-p="${p}" style="padding:6px 14px">● Rec</button>${SOUNDS[p] ? `<button class="btn small ghost" data-act="play" data-p="${p}" style="padding:6px 12px">▶</button><span class="ok">✓</span>` : ''}</div></div>`).join('')}</div></div>
+  <div class="card"><h2>🔊 Sound test</h2><p class="muted" style="font-size:16px">If you hear nothing: turn off silent mode (iPad: swipe down from the top-right and tap the bell; iPhone: side switch or Action button), turn the volume up, then try these. Your recorded letter sounds play even in silent mode; the robot voice does not.</p>
+  <div class="row"><button class="btn small" data-act="tvoice">Test the voice</button><button class="btn small ghost" data-act="tfx">Test a sound effect</button>${SOUNDS.a ? '<button class="btn small ghost" data-act="trec">Test a recording</button>' : ''}</div><p id="tmsg" class="muted" style="font-size:16px"></p>
+  <table style="font-size:15px">${soundReport().map(r => `<tr><td style="padding:2px 12px 2px 0">${esc(r[0])}</td><td><b>${esc(r[1])}</b></td></tr>`).join('')}</table></div>
   <div class="card"><h2>Backup</h2><p class="muted" style="font-size:16px">Progress lives on this iPad only. Copy this text somewhere safe; paste it back to restore. (Voice recordings are not in the backup.)</p><textarea id="bk" rows="3" readonly>${esc(JSON.stringify(S))}</textarea>
   <textarea id="rs" rows="2" placeholder="Paste a backup here" style="margin-top:8px"></textarea><div class="row" style="margin-top:8px"><button class="btn small ghost" data-act="restore">Restore</button><button class="btn small ghost" data-act="redo">Redo sound check</button><button class="btn small ghost" data-act="day">Pretend it’s tomorrow (testing)</button><button class="btn small ghost" data-act="reset">Start over</button></div></div>`, {
-    home, goal(el) { S.goal = +el.dataset.n; save(); grown(); }, talk() { S.talk = S.talk === false; save(); grown(); },
+    home, goal(el) { S.goal = +el.dataset.n; save(); grown(); },
+    tvoice() { const m = document.getElementById('tmsg'); m.textContent = 'Speaking now…'; const u = say('Hello! This is Sprinkles. Can you hear me?'); if (u) u.addEventListener('start', () => { m.textContent = 'The voice started. If you heard nothing, the iPad is on silent or the volume is down.'; }); setTimeout(() => { if (m.textContent === 'Speaking now…') m.textContent = 'The voice did not start on this device. Try Safari (not Chrome), close the app fully and reopen it, or restart the iPad.'; }, 3000); },
+    tfx() { chime(true); document.getElementById('tmsg').textContent = 'Played a chime. If you heard nothing, the iPad is on silent or the volume is down.'; },
+    trec() { sound('a'); document.getElementById('tmsg').textContent = 'Played your recording of /a/.'; }, talk() { S.talk = S.talk === false; save(); grown(); },
     play(el) { sound(el.dataset.p); }, rec(el) { record(el.dataset.p, el); },
     restore() { try { const s = JSON.parse(document.getElementById('rs').value); if (!s || !s.v) throw 0; S = Object.assign(fresh(), s); save(); grown('Restored!'); } catch (e) { grown('That backup text did not work.'); } },
     redo() { S.checked = false; save(); soundCheck(); }, day() { S.offset = (S.offset || 0) + 1; save(); grown('It is now ' + today() + ' for testing.'); },
