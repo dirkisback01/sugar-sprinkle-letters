@@ -514,6 +514,23 @@ function gratMemory() { const ks = []; Object.keys(G().days).filter(d => d < tod
 function unitWords(u) { return (UNITS[u].words || '').split(' ').filter(Boolean); }
 function unitKeys(u) { return unitWords(u).map(w => 'w:' + w).concat((UNITS[u].hearts || []).map(h => 'h:' + h)); }
 function unitDone(u) { if (UNITS[u].check) return !!S.checked; return unitKeys(u).every(learned); }
+// ---------- offline mode: keep a copy of the app on this device ----------
+const OFFLINE = {ok: 'serviceWorker' in navigator && /^https?:/.test(location.protocol)};
+if (OFFLINE.ok) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('sw.js').then(reg => { OFFLINE.reg = reg; return navigator.serviceWorker.ready; }).then(reg => {
+      try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) {}
+      if (true) setTimeout(() => { try { if (VOICE && reg.active) reg.active.postMessage({type: 'pack', files: Object.values(VOICE).map(f => VDIR + f)}); } catch (e) {} }, 5000);
+    }).catch(() => {});
+  });
+}
+async function offlineStatus() { // for the grown-ups page
+  if (!OFFLINE.ok) return 'Offline mode needs the web address (not a saved file).';
+  if (!navigator.serviceWorker.controller) return 'Getting ready… open the app once more with Wi-Fi.';
+  if (!true) return '✓ Ready to use without Wi-Fi.';
+  try { const ks = await (await caches.open('sugar-keep-v1')).keys(); const n = ks.filter(r => /\/voice\//.test(r.url)).length, tot = VOICE ? Object.keys(VOICE).length : 0;
+    return n >= tot && tot ? '✓ Ready to use without Wi-Fi (all ' + tot + ' voice clips saved).' : 'Saving voice clips for offline use: ' + n + ' of ' + tot + '… keep Wi-Fi on for a minute.'; } catch (e) { return 'Ready to use without Wi-Fi.'; }
+}
 // ---------- wallet, wand, pet, cosmetics ----------
 const avail = () => Math.max(0, S.candies - (S.spent || 0));
 const SH = () => (S.shop = S.shop || {owned: [], hat: '', theme: 'pink', trail: 'sprinkles', decos: []});
@@ -1166,6 +1183,7 @@ function grown(msg) {
   <div class="card"><h2>🔊 Sound test</h2><p class="muted" style="font-size:16px">If you hear nothing: turn off silent mode (iPad: swipe down from the top-right and tap the bell; iPhone: side switch or Action button), turn the volume up, then try these. Your recorded letter sounds play even in silent mode; the robot voice does not.</p>
   <div class="row"><button class="btn small" data-act="tvoice">Test the voice</button><button class="btn small ghost" data-act="tfx">Test a sound effect</button>${SOUNDS.a ? '<button class="btn small ghost" data-act="trec">Test a recording</button>' : ''}</div><p id="tmsg" class="muted" style="font-size:16px"></p>
   <table style="font-size:15px">${soundReport().map(r => `<tr><td style="padding:2px 12px 2px 0">${esc(r[0])}</td><td><b>${esc(r[1])}</b></td></tr>`).join('')}</table></div>
+  <div class="card"><h2>📶 Offline</h2><p id="offst" class="muted" style="font-size:16px">Checking…</p><p class="muted" style="font-size:15px">Once ready, the app works without Wi-Fi. Progress is always saved on this iPad, so nothing needs to sync. Tip: use it from the home-screen icon (Share → Add to Home Screen) so the iPad never clears it.</p></div>
   <div class="card"><h2>Backup</h2><p class="muted" style="font-size:16px">Progress lives on this iPad only. Copy this text somewhere safe; paste it back to restore. (Voice recordings are not in the backup.)</p><textarea id="bk" rows="3" readonly>${esc(JSON.stringify(S))}</textarea>
   <textarea id="rs" rows="2" placeholder="Paste a backup here" style="margin-top:8px"></textarea><div class="row" style="margin-top:8px"><button class="btn small ghost" data-act="restore">Restore</button><button class="btn small ghost" data-act="redo">Redo sound check</button><button class="btn small ghost" data-act="day">Pretend it’s tomorrow (testing)</button><button class="btn small ghost" data-act="reset">Start over</button></div></div>`, {
     home, goal(el) { S.goal = +el.dataset.n; save(); grown(); }, troll: trollCheck, printables, pread(el) { playClip(el.dataset.k); },
@@ -1178,7 +1196,7 @@ function grown(msg) {
     redo() { S.checked = false; save(); soundCheck(); }, day() { S.offset = (S.offset || 0) + 1; save(); grown('It is now ' + today() + ' for testing.'); },
     reset(el) { if (el.dataset.sure) { localStorage.removeItem(KEY); S = fresh(); save(); home(); } else { el.dataset.sure = 1; el.textContent = 'Tap again to erase everything'; } }
   });
-  listReadings();
+  listReadings(); offlineStatus().then(t => { const e = document.getElementById('offst'); if (e) e.textContent = t; });
 }
 async function record(p, el) {
   const m = document.getElementById('rmsg');
