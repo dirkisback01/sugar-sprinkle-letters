@@ -1,7 +1,7 @@
 // Offline helper: keeps a copy of the app on this device ("the lunchbox").
 // The app page itself: try the internet first (to get updates), fall back to the saved copy.
 // Pictures, fonts and voice clips: use the saved copy first (they never change).
-const APP = 'sugar', V = '25259a56', CORE_CACHE = APP + '-core-' + V, KEEP = APP + '-keep-v1';
+const APP = 'sugar', V = '5ad4310a', CORE_CACHE = APP + '-core-' + V, KEEP = APP + '-keep-v1';
 const CORE = ["./", "./index.html", "./manifest.webmanifest", "./apple-touch-icon.png", "./icon-192.png", "./icon-512.png", "./voice/index.json", "./soundcheck.html"];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CORE_CACHE).then(c => c.addAll(CORE)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith(APP + '-core-') && k !== CORE_CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())); });

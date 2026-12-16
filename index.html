@@ -102,8 +102,8 @@ h2{font-size:26px;margin:0 0 10px;font-weight:600}
 .gcards{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin:12px 0}.gcard{background:#fff8fb;border-radius:26px;padding:12px;box-shadow:0 5px 0 var(--line)}.gcard.ok{background:#e7fbf5}.gpic{font-size:64px;border:0;background:none;cursor:pointer;line-height:1.1}.gtxt{font-size:19px;font-weight:600;margin:2px 0 8px}
 .mic{width:84px;height:84px;border-radius:50%;border:0;background:var(--pink);color:#fff;font-size:40px;box-shadow:0 6px 0 var(--pinkd);cursor:pointer}.mic.on{background:#e0524c;animation:jarpop 1s infinite}.gok{font-size:30px}.gday{padding:10px 0;border-bottom:2px solid var(--line)}
 .album{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px}
-.album div{background:#fff;border-radius:20px;box-shadow:0 4px 0 var(--line);text-align:center;padding:8px 4px;font-size:13px}
-.album div span{display:block;font-size:44px}.album div.no span{filter:grayscale(1) opacity(.25)}
+.album div,.album button{background:#fff;border-radius:20px;box-shadow:0 4px 0 var(--line);text-align:center;padding:8px 4px;font-size:13px}
+.album div span,.album button span{display:block;font-size:44px}.album div.no span{filter:grayscale(1) opacity(.25)}
 /* grown-ups */
 .rec{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
 .rec div{background:#fff;border-radius:18px;padding:10px;box-shadow:0 4px 0 var(--line)}
@@ -160,6 +160,15 @@ body[data-theme=night]{--bg:#d9d4ff;--line:#c4bdf2;background:radial-gradient(ci
  .tr{font-size:52px;color:#fff;-webkit-text-stroke:1.5px #888;letter-spacing:4px}.ln{flex:1;border-bottom:2px solid #000;height:50px}.ln.wide{width:100%}.draw{border:2px solid #000;border-radius:14px;height:4.5cm}
  .mb{display:grid;grid-template-columns:1fr 1fr;gap:0}.mp{border:1px dashed #999;height:8.4cm;padding:.4cm;text-align:center;break-inside:avoid;position:relative;overflow:hidden}.mp .pe{font-size:54pt;line-height:1.2}.pt{font-size:22pt;line-height:1.25;margin:6pt 0}.mp h1{font-size:24pt}.mp small{position:absolute;bottom:6px;right:10px}}
 @media (max-width:420px){.top{gap:6px}.buddy{width:56px;height:56px}.hat{font-size:26px;top:-12px}.top .bub{font-size:15px;padding:8px 10px;overflow-wrap:anywhere;line-height:1.25}.jar{font-size:18px;padding:4px 10px}.menu{gap:6px}.mbtn{font-size:13px;border-radius:18px}.mbtn span{font-size:30px}}
+.jar{border:0;font:inherit;cursor:pointer}.jar.spendfx{animation:spendfx .9s ease}@keyframes spendfx{0%,100%{transform:scale(1)}30%{transform:scale(.85);background:#ffe3ec}}
+.buyline{display:flex;justify-content:center;align-items:center;gap:14px;font-size:28px;margin:8px 0}
+.price{font-size:17px;font-weight:700;color:var(--pinkd,#d6457c)}.sitem.poor{opacity:.55}
+.jarstory{display:grid;gap:8px;margin:8px 0}.jarstory div{display:flex;align-items:center;gap:10px;background:#fff8fb;border-radius:16px;padding:10px 14px;font-size:19px}.jarstory span{font-size:30px}.jarstory b{margin-left:auto;font-size:24px}.jarstory .tot{background:#e7fbf5}
+.tradebox{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;background:#fff8fb;border-radius:20px;padding:12px 16px}
+.bigcode{font-size:clamp(34px,9vw,56px);letter-spacing:6px;margin:10px 0;line-height:1.2}.bigcode.small{font-size:clamp(28px,7vw,40px);margin:2px 0}
+.kslots{display:flex;justify-content:center;gap:8px;margin:8px 0 14px}.ks{width:clamp(40px,10vw,60px);height:clamp(48px,12vw,68px);border-bottom:5px solid var(--pink);display:grid;place-items:center;font-size:clamp(30px,8vw,44px)}.ks.on{border-color:var(--mint)}
+.kpad{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;max-width:420px;margin:0 auto}.kc{border:0;background:#fff;border-radius:20px;box-shadow:0 5px 0 var(--line),inset 0 0 0 3px var(--line);font-size:clamp(34px,9vw,48px);padding:8px 0;cursor:pointer}.kc:active{transform:translateY(3px)}
+.album button{border:0;font:inherit;font-size:13px;color:inherit;cursor:pointer}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -414,7 +423,7 @@ const BUDDY = `<svg viewBox="0 0 120 120" aria-hidden="true"><g class="gd" id="g
   ${['#ffd43b', '#5ed3b5', '#a77df2', '#fff', '#6cc6ff', '#ffd43b'].map((c, i) => `<rect x="${30 + i * 11}" y="${48 + (i % 2) * 10}" width="4" height="10" rx="2" fill="${c}" transform="rotate(${i * 30} ${32 + i * 11} ${53 + (i % 2) * 10})"/>`).join('')}
   <circle cx="46" cy="74" r="7" fill="#3b2440"/><circle cx="74" cy="74" r="7" fill="#3b2440"/><circle cx="48" cy="72" r="2.4" fill="#fff"/><circle cx="76" cy="72" r="2.4" fill="#fff"/><path d="M50 88 Q60 97 70 88" stroke="#3b2440" stroke-width="4" fill="none" stroke-linecap="round"/><circle cx="36" cy="86" r="5" fill="#ff4f8b" opacity=".5"/><circle cx="84" cy="86" r="5" fill="#ff4f8b" opacity=".5"/></g></svg>`;
 const happy = () => { const g = document.getElementById('gd'); if (!g) return; g.classList.remove('happy'); void g.getBBox(); g.classList.add('happy'); };
-const topBar = (msg, extra) => `<div class="top"><div class="buddy" data-act="buddy" aria-label="Sprinkles">${BUDDY}${hatEmoji() ? `<span class="hat">${hatEmoji()}</span>` : ''}</div><div class="bub" id="bub">${esc(msg)}</div><div class="jar" id="jar">🍬 <span id="jc">${avail()}</span></div>${extra || ''}</div>`;
+const topBar = (msg, extra) => `<div class="top"><div class="buddy" data-act="buddy" aria-label="Sprinkles">${BUDDY}${hatEmoji() ? `<span class="hat">${hatEmoji()}</span>` : ''}</div><div class="bub" id="bub">${esc(msg)}</div><button class="jar" id="jar" aria-label="My candy jar">🍬 <span id="jc">${fmt(avail())}</span></button>${extra || ''}</div>`;
 
 // ---------- rewards ----------
 function sprinkle(el) {
@@ -429,8 +438,8 @@ function addCandy(n, el, bonus) {
   if (jar && el) { const a = el.getBoundingClientRect(), b = jar.getBoundingClientRect(); const f = document.createElement('div'); f.className = 'fly'; f.textContent = pick(['🍬', '🍭', '🍫', '🧁', '🍩', '🍪']);
     f.style.left = (a.left + a.width / 2 - 20) + 'px'; f.style.top = (a.top + a.height / 2 - 20) + 'px'; document.body.appendChild(f);
     requestAnimationFrame(() => { f.style.transform = `translate(${b.left - a.left - a.width / 2 + 30}px,${b.top - a.top - a.height / 2 + 4}px) scale(.5)`; f.style.opacity = '.4'; });
-    setTimeout(() => { f.remove(); if (jc) jc.textContent = avail(); if (jar) { jar.classList.remove('pop'); void jar.offsetWidth; jar.classList.add('pop'); } const g = document.getElementById('goalbar'); if (g) g.style.width = (S.dayC >= S.goal ? (S.dayC % S.goal) / S.goal * 100 : Math.min(100, S.dayC / S.goal * 100)) + '%'; }, 720);
-  } else if (jc) jc.textContent = avail();
+    setTimeout(() => { f.remove(); if (jc) jc.textContent = fmt(avail()); if (jar) { jar.classList.remove('pop'); void jar.offsetWidth; jar.classList.add('pop'); } const g = document.getElementById('goalbar'); if (g) g.style.width = (S.dayC >= S.goal ? (S.dayC % S.goal) / S.goal * 100 : Math.min(100, S.dayC / S.goal * 100)) + '%'; }, 720);
+  } else if (jc) jc.textContent = fmt(avail());
 }
 function giveFriend(why, then) {
   const have = new Set(S.friends); const left = FRIENDS.map((f, i) => i).filter(i => !have.has(i));
@@ -534,7 +543,7 @@ async function offlineStatus() { // for the grown-ups page
 // ---------- wallet, wand, pet, cosmetics ----------
 const avail = () => Math.max(0, S.candies - (S.spent || 0));
 const SH = () => (S.shop = S.shop || {owned: [], hat: '', theme: 'pink', trail: 'sprinkles', decos: []});
-function spend(n) { if (avail() < n) return false; S.spent = (S.spent || 0) + n; save(); const jc = document.getElementById('jc'); if (jc) jc.textContent = avail(); return true; }
+function spend(n) { if (avail() < n) return false; S.spent = (S.spent || 0) + n; save(); return true; }
 function applyTheme() { document.body.dataset.theme = SH().theme || 'pink'; }
 const wandOf = () => { let w = WANDS[0]; WANDS.forEach(x => { if ((S.totalJars || 0) >= x[0]) w = x; }); return w; };
 const petOf = () => { let p = PET[0]; PET.forEach(x => { if ((S.playDays || 0) >= x[0]) p = x; }); return p; };
@@ -752,25 +761,29 @@ function spellBook() {
 
 // ---------- the Sprinkle Shop ----------
 function shop(tab, msg) {
-  hush(); tab = tab || 'hats'; const sh = SH(); const owned = id => sh.owned.includes(id);
-  const card = (id, ic, price, label, on) => `<button class="sitem ${on ? 'on' : ''}" data-act="buy" data-id="${id}" data-p="${price}"><span class="si">${ic}</span><b>${esc(label)}</b><span class="muted">${on ? '✓ wearing' : owned(id) || !price ? 'tap to use' : '🍬 ' + price}</span></button>`;
+  hush(); if (!S.shopIntro) return shopIntro(() => shop(tab, msg));
+  tab = tab || 'hats'; const sh = SH(); const owned = id => sh.owned.includes(id) || id === 'hat:';
+  const card = (id, ic, price, label, on) => { const mine = owned(id) || !price, poor = !mine && avail() < price;
+    return `<button class="sitem ${on ? 'on' : ''} ${poor ? 'poor' : ''}" data-act="buy" data-id="${id}" data-p="${price}" data-ic="${ic}" data-n="${esc(label)}"><span class="si">${ic}</span><b>${esc(label)}</b><span class="price">${on ? '✓ wearing' : mine ? '✓ yours · tap to use' : '🍬 ' + price}</span></button>`; };
+  const house = () => { const ring = sh.decos.map((d, i) => { const a = i / Math.max(8, sh.decos.length) * Math.PI * 2 - Math.PI / 2; return `<span class="deco" style="left:${50 + Math.cos(a) * 42}%;top:${50 + Math.sin(a) * 40}%">${d}</span>`; }).join(''); return `<div class="kbox" style="margin-bottom:10px"><div class="house">${ring}<span class="hs">🏠</span></div><b>My gingerbread house</b></div>`; };
   const body = tab === 'hats' ? card('hat:', '🙂', 0, 'No hat', !sh.hat) + HATS.map(h => card('hat:' + h[0], h[1], h[2], h[0] === 'tophat' ? 'top hat' : h[0], sh.hat === h[0])).join('')
     : tab === 'colors' ? THEMES.map(t => card('theme:' + t[0], t[1], t[2], t[3], sh.theme === t[0])).join('')
     : tab === 'sparkles' ? TRAILS.map(t => card('trail:' + t[0], t[1], t[2], t[3], sh.trail === t[0])).join('')
-    : DECOS.map(d => `<button class="sitem" data-act="deco" data-d="${d}"><span class="si">${d}</span><b>for my house</b><span class="muted">🍬 10</span></button>`).join('');
-  render(`${topBar(msg || 'Welcome to the Sprinkle Shop!')}<div class="card"><div class="row between"><h2>🍭 Sprinkle Shop · you have 🍬 ${avail()}</h2><button class="btn small ghost" data-act="home">Home</button></div>
+    : DECOS.map(d => `<button class="sitem ${avail() < 10 ? 'poor' : ''}" data-act="deco" data-d="${d}"><span class="si">${d}</span><b>for my house</b><span class="price">🍬 10</span></button>`).join('');
+  render(`${topBar(msg || 'Welcome to the Sprinkle Shop!')}<div class="card"><div class="row between"><h2>🍭 Sprinkle Shop</h2><button class="btn small ghost" data-act="home">Home</button></div>
+  <p class="muted" style="font-size:16px;margin-top:0">You have <b>🍬 ${fmt(avail())}</b> to spend. Buying makes the number go down. You keep what you buy forever!</p>
   <div class="tabs">${[['hats', '🎀 Hats'], ['colors', '🎨 Colors'], ['sparkles', '✨ Sparkles'], ['house', '🏠 House']].map(t => `<button class="btn small ${tab === t[0] ? '' : 'ghost'}" data-act="tab" data-t="${t[0]}">${t[1]}</button>`).join('')}</div>
-  <div class="sgrid">${body}</div><p class="muted" style="font-size:16px">Spending candies never takes away your friends, books or wand.</p></div>`, {
+  ${tab === 'house' ? house() : ''}<div class="sgrid">${body}</div></div>`, {
     home, buddy() { happy(); }, tab(el) { shop(el.dataset.t); },
     buy(el) { const [kind, val] = el.dataset.id.split(':'), id = el.dataset.id, price = +el.dataset.p;
-      if (!owned(id) && price) { if (avail() < price) { wrongFx(el, 'You need ' + (price - avail()) + ' more candies. Keep reading!'); return; }
-        if (!el.dataset.sure) { el.dataset.sure = 1; el.querySelector('.muted').textContent = 'Tap again to buy!'; line('Tap again to buy it!'); return; }
-        spend(price); sh.owned.push(id); sprinkle(el); chime(true); }
-      if (kind === 'hat') sh.hat = val; else if (kind === 'theme') { sh.theme = val; applyTheme(); } else sh.trail = val; save(); shop(tab, pick(['Ooh, so pretty!', 'I love it!', 'Magical!'])); },
-    deco(el) { if (avail() < 10) { wrongFx(el, 'You need more candies. Keep reading!'); return; } if (!el.dataset.sure) { el.dataset.sure = 1; el.querySelector('.muted').textContent = 'Tap again to buy!'; return; }
-      spend(10); sh.decos.push(el.dataset.d); if (sh.decos.length > 14) sh.decos.shift(); save(); kingdom('Look at your house!'); }
+      const use = bought => { if (kind === 'hat') sh.hat = val; else if (kind === 'theme') { sh.theme = val; applyTheme(); } else sh.trail = val; save();
+        shop(tab, bought ? (kind === 'hat' ? 'You bought it! Sprinkles is wearing it!' : kind === 'theme' ? 'You bought it! Look at your new colors!' : 'You bought it! Your sparkles changed!') : pick(['Ooh, so pretty!', 'I love it!', 'Magical!']));
+        if (bought) setTimeout(() => sprinkle(document.querySelector('.buddy')), 300); };
+      if (owned(id) || !price) return use(false);
+      askBuy(el.dataset.ic, el.dataset.n, price, () => { sh.owned.push(id); use(true); }); },
+    deco(el) { const d = el.dataset.d; askBuy(d, 'this decoration', 10, () => { sh.decos.push(d); if (sh.decos.length > 14) sh.decos.shift(); save(); shop('house', 'It is on your house! Look!'); setTimeout(() => { const h = document.querySelector('.house'); if (h) sprinkle(h); }, 300); }); }
   });
-  setTimeout(() => line(msg || 'Welcome to the Sprinkle Shop!'), 250);
+  setTimeout(() => line(msg || 'Welcome to the Sprinkle Shop! Tap something to see what it costs.'), 250);
 }
 
 // ---------- my kingdom: lands, house, wand, pet ----------
@@ -785,7 +798,7 @@ function kingdom(msg) {
   <h2 style="margin-top:16px">Candy lands</h2><div class="lands">${UNITS.slice(1).map((u, i) => `<span class="land ${unitDone(i + 1) ? 'done' : i + 1 <= S.stop ? 'now' : ''}">${i + 1 <= S.stop ? u.ic : '☁️'}<small>${esc(u.name)}</small></span>`).join('')}</div></div>`, {
     home, shop() { shop('house'); }, buddy() { happy(); },
     pet(el) { say(pick(['Neigh!', 'I love you!', 'Read with me!'])); sprinkle(el); },
-    feed(el) { if (!spend(3)) { line('You need 3 candies.'); return; } S.petFed = S.petFed || {}; S.petFed[today()] = fedToday + 1; save(); const pb = app.querySelector('.petbig'); for (let k = 0; k < 6; k++) setTimeout(() => { const h = document.createElement('div'); h.className = 'poof'; h.textContent = '💖'; const r = pb.getBoundingClientRect(); h.style.left = (r.left + Math.random() * r.width) + 'px'; h.style.top = r.top + 'px'; document.body.appendChild(h); setTimeout(() => h.remove(), 900); }, k * 120); say('Yum yum! Thank you!'); setTimeout(() => kingdom('Your pet loved it!'), 1100); }
+    feed(el) { askBuy(p[1], 'a snack for your pet', 3, () => { S.petFed = S.petFed || {}; S.petFed[today()] = fedToday + 1; save(); const pb = app.querySelector('.petbig'); for (let k = 0; k < 6; k++) setTimeout(() => { const h = document.createElement('div'); h.className = 'poof'; h.textContent = '💖'; const r = pb.getBoundingClientRect(); h.style.left = (r.left + Math.random() * r.width) + 'px'; h.style.top = r.top + 'px'; document.body.appendChild(h); setTimeout(() => h.remove(), 900); }, k * 120); say('Yum yum! Thank you!'); setTimeout(() => kingdom('Your pet loved it!'), 1100); }); }
   });
   setTimeout(() => line(msg || 'Welcome to your candy kingdom!'), 250);
 }
@@ -918,6 +931,113 @@ async function listReadings() {
   box.innerHTML = Object.keys(by).sort().reverse().slice(0, 14).map(d => `<div class="gday"><b>${esc(niceDate(d))}</b><div class="row" style="gap:8px;margin-top:6px">${by[d].map(([k, id, p]) => { const b = BOOKS.find(z => z.id === id); return `<button class="btn small ghost" data-act="pread" data-k="${esc(k)}">${b ? b.cover : '📖'} p${p + 1} ▶</button>`; }).join('')}</div></div>`).join('');
 }
 
+// ---------- spending made clear: confirm popup, count-down, candy jar story ----------
+const fmt = n => Number(n).toLocaleString('en-US');
+function countDown(from, to) { const jc = document.getElementById('jc'); if (!jc) return; const t0 = Date.now(), D = 900;
+  const step = () => { const f = Math.min(1, (Date.now() - t0) / D); jc.textContent = fmt(Math.round(from + (to - from) * f)); if (f < 1) requestAnimationFrame(step); }; step();
+  const jar = document.getElementById('jar'); if (jar) { jar.classList.remove('spendfx'); void jar.offsetWidth; jar.classList.add('spendfx'); } }
+// ask before spending: big picture, the price, and what is left afterwards
+function askBuy(ic, name, price, yes) {
+  const have = avail();
+  if (have < price) { const ov = document.createElement('div'); ov.className = 'reveal';
+    ov.innerHTML = `<div class="card"><div class="friend">${ic}</div><h2>${esc(name)} costs 🍬 ${price}</h2><p>You have 🍬 ${fmt(have)}. You need <b>${price - have} more</b>. Read more words to earn them!</p><button class="btn wide" data-x="no">OK</button></div>`;
+    document.body.appendChild(ov); say(name + ' costs ' + price + ' candies. You need ' + (price - have) + ' more. Keep reading!'); ov.querySelector('[data-x=no]').onclick = () => ov.remove(); return; }
+  const ov = document.createElement('div'); ov.className = 'reveal';
+  ov.innerHTML = `<div class="card"><div class="friend">${ic}</div><h2>Buy ${esc(name)} for 🍬 ${price}?</h2>
+  <div class="buyline"><span>🍬 ${fmt(have)}</span><span>➜</span><span><b>🍬 ${fmt(have - price)}</b></span></div><p class="muted" style="font-size:16px;margin-top:0">You have ${fmt(have)} now. You will have ${fmt(have - price)} left.</p>
+  <div class="row" style="justify-content:center;gap:14px"><button class="btn mint yn" data-x="yes">✅ Yes, buy it!</button><button class="btn ghost yn" data-x="no">❌ No, save</button></div></div>`;
+  document.body.appendChild(ov); say(name + ' costs ' + price + ' candies. Do you want to buy it?');
+  ov.querySelector('[data-x=no]').onclick = () => { ov.remove(); line('OK! Your candies are safe in your jar.'); };
+  ov.querySelector('[data-x=yes]').onclick = () => { ov.remove(); const before = avail(); if (!spend(price)) return; S.buys = (S.buys || []).concat([{d: today(), w: name, ic, n: price}]).slice(-50); save(); countDown(before, avail()); chime(true); yes(); };
+}
+// tap the candy jar: where did my candies go?
+function jarStory() {
+  const ov = document.createElement('div'); ov.className = 'reveal'; const b = (S.buys || []).slice(-6).reverse();
+  ov.innerHTML = `<div class="card"><h2>🍬 My candy jar</h2>
+  <div class="jarstory"><div><span>📖</span>Earned by reading<b>${fmt(S.candies)}</b></div><div><span>🛍️</span>Spent in the shop<b>− ${fmt(S.spent || 0)}</b></div><div class="tot"><span>🍬</span>Left to spend<b>${fmt(avail())}</b></div></div>
+  ${b.length ? `<p class="muted" style="font-size:16px;margin:8px 0 4px">Things you bought:</p><p style="font-size:18px;margin:0">${b.map(x => x.ic + ' ' + esc(x.w) + ' (' + x.n + ')').join(' · ')}</p>` : ''}
+  <button class="btn wide" data-x="ok" style="margin-top:12px">OK</button></div>`;
+  document.body.appendChild(ov); say('This is your candy jar! The top number is all the candies you earned by reading. The middle number is what you spent in the shop. The bottom number is what you have left to spend.');
+  ov.querySelector('[data-x=ok]').onclick = () => { ov.remove(); hush(); };
+}
+function shopIntro(then) {
+  const ov = document.createElement('div'); ov.className = 'reveal';
+  ov.innerHTML = `<div class="card"><div class="friend">🍭</div><h2>How the shop works</h2><p style="font-size:20px">Your candies are like pocket money. 🪙<br>You earn them by reading.<br>When you buy something, your candy number goes <b>down</b>, but you keep what you buy forever!</p><p style="font-size:20px">Or save them up for something big! 👑</p><button class="btn wide" data-x="ok">Got it!</button></div>`;
+  document.body.appendChild(ov); say('Your candies are like pocket money. You earn them by reading. When you buy something, your candy number goes down, but you keep what you buy forever! Or save them up for something big!');
+  ov.querySelector('[data-x=ok]').onclick = () => { ov.remove(); S.shopIntro = 1; save(); then(); };
+}
+document.addEventListener('click', e => { if (e.target.closest('#jar') && !document.querySelector('.reveal')) jarStory(); });
+
+// ---------- trading candy friends with candy-picture codes ----------
+const CANDY16 = ['🍭', '🍬', '🍫', '🍩', '🧁', '🍪', '🍓', '🍒', '🍋', '🍇', '🍑', '🍉', '🍦', '🎂', '🍯', '🥨'];
+const symsOf = s => { const out = []; let rest = String(s); while (rest.length) { const c = CANDY16.find(x => rest.startsWith(x)); if (c) { out.push(CANDY16.indexOf(c)); rest = rest.slice(c.length); } else rest = rest.slice(Array.from(rest)[0].length); } return out; };
+const toSyms = (n, len) => { const o = []; for (let i = 0; i < len; i++) { o.unshift(CANDY16[n % 16]); n = Math.floor(n / 16); } return o.join(''); };
+const fromSyms = a => a.reduce((n, d) => n * 16 + d, 0);
+function myCode() { if (!S.cpid) { S.cpid = toSyms(Math.floor(Math.random() * 65536), 4); save(); } return S.cpid; }
+function tsig(item, nonce, to) { let h = 2166136261; for (const ch of item + '.' + nonce + '.' + to + '|sprinkle-salt-3') { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619) >>> 0; } return h % 4096; }
+// every collectible has a number: candy friends 0-39, golden friends 40-51, magic creatures 52-61
+const COLL = () => FRIENDS.map((f, i) => ({id: i, ic: f[0], name: f[1], kind: 'friend', has: S.friends.includes(i)}))
+  .concat(GOLDEN.map((f, i) => ({id: 40 + i, ic: f[0], name: f[1], kind: 'golden', has: (S.golden || []).includes(i)})))
+  .concat(MAGIC.map((f, i) => ({id: 52 + i, ic: f[0], name: f[1], kind: 'magic', has: (S.magic || []).includes(i)})));
+function giftCode(id, to) { const nonce = Math.floor(Math.random() * 256), toN = fromSyms(symsOf(to)); return toSyms(id, 2) + toSyms(nonce, 2) + toSyms(tsig(id, nonce, toN), 3); }
+function openGift(code) {
+  const a = symsOf(code); if (a.length !== 7) return {err: 'A gift code has 7 candy pictures.'};
+  const id = fromSyms(a.slice(0, 2)), nonce = fromSyms(a.slice(2, 4)), sig = fromSyms(a.slice(4)), me = fromSyms(symsOf(myCode()));
+  if (tsig(id, nonce, me) !== sig) return {err: 'Hmm, that code is not for you. Check each picture, or ask your friend to use your code: ' + myCode()};
+  const c = COLL().find(x => x.id === id); if (!c) return {err: 'Hmm, I do not know that gift.'};
+  S.gifts = S.gifts || {}; if (S.gifts[id + '.' + nonce]) return {err: 'You already opened this gift!'};
+  S.gifts[id + '.' + nonce] = today();
+  if (c.kind === 'friend' && !S.friends.includes(id)) S.friends.push(id);
+  if (c.kind === 'golden') { S.golden = S.golden || []; if (!S.golden.includes(id - 40)) S.golden.push(id - 40); }
+  if (c.kind === 'magic') { S.magic = S.magic || []; if (!S.magic.includes(id - 52)) S.magic.push(id - 52); }
+  save(); return {c, had: c.has};
+}
+// a big candy keypad: 16 candy pictures, a delete key, and the code so far
+function keypad(title, len, done, back, hint) {
+  let cur = [];
+  const draw = () => { const sl = document.getElementById('kslots'); if (sl) sl.innerHTML = Array.from({length: len}, (_, i) => `<span class="ks ${cur[i] !== undefined ? 'on' : ''}">${cur[i] !== undefined ? CANDY16[cur[i]] : ''}</span>`).join(''); const ok = document.getElementById('kok'); if (ok) ok.disabled = cur.length !== len; };
+  render(`${topBar(title)}<div class="card center"><div class="row between"><h2>${esc(title)}</h2><button class="btn small ghost" data-act="back">Back</button></div>${hint ? `<p class="muted" style="font-size:16px">${hint}</p>` : ''}
+  <div class="kslots" id="kslots"></div><div class="kpad">${CANDY16.map((c, i) => `<button class="kc" data-act="kc" data-i="${i}">${c}</button>`).join('')}</div>
+  <div class="row" style="justify-content:center;gap:12px;margin-top:10px"><button class="btn ghost" data-act="del">⌫ Undo</button><button class="btn" data-act="ok" id="kok" disabled>Done ✓</button></div>
+  <p class="muted" style="font-size:15px;margin-top:12px">Grown-up: you can also paste a code here: <input id="kpaste" class="cpin" style="display:inline-block;width:200px" aria-label="Paste code"></p></div>`, {
+    back, buddy() { happy(); },
+    kc(el) { if (cur.length < len) { cur.push(+el.dataset.i); chime(); draw(); } },
+    del() { cur.pop(); draw(); },
+    ok() { done(cur.map(i => CANDY16[i]).join('')); }
+  });
+  const ps = document.getElementById('kpaste'); ps.addEventListener('input', () => { const a = symsOf(ps.value); if (a.length) { cur = a.slice(0, len); draw(); } });
+  draw();
+}
+function giveCopy(c) {
+  keypad('Type your friend’s code', 4, to => {
+    if (to === myCode()) { line('That is your own code! Ask your friend for theirs.'); return giveCopy(c); }
+    S.sent = S.sent || {}; const k = to + '.' + c.id;
+    const code = S.sent[k] || giftCode(c.id, to); S.sent[k] = code; save();
+    render(`${topBar('Show this gift code to your friend!')}<div class="card center"><div class="friend">${c.ic}</div><h1 style="font-size:30px">A copy of ${esc(c.name)}</h1><p>You keep yours! Your friend types these candy pictures in <b>Friends → 🎁 Open a gift</b>:</p>
+    <div class="bigcode">${code}</div><div class="row" style="justify-content:center"><button class="btn small" data-act="cp">📋 Copy code</button><button class="btn small ghost" data-act="msg">💬 Send in a message</button><button class="btn small ghost" data-act="album">Done</button></div><p id="cpm" class="muted"></p></div>`, {
+      album, buddy() { happy(); },
+      cp() { const m = document.getElementById('cpm'); try { navigator.clipboard.writeText(code).then(() => m.textContent = 'Copied!', () => m.textContent = 'Write it down or take a photo.'); } catch (e) { m.textContent = 'Write it down or take a photo.'; } },
+      msg() { const t = 'A candy friend for you from Sugar Sprinkle Letters! Open Friends, tap Open a gift and type: ' + code; if (navigator.share) navigator.share({text: t}).catch(() => {}); else location.href = 'sms:&body=' + encodeURIComponent(t); }
+    });
+    line('Show this gift code to your friend! You keep ' + c.name + ' too.');
+  }, () => friendCard(c), 'Ask your friend to open their Friends page and read you the 4 candy pictures at the top.');
+  say('Type your friend’s code. It has 4 candy pictures.');
+}
+function receiveGift() {
+  keypad('Open a gift', 7, code => {
+    const r = openGift(code);
+    if (r.err) { line(r.err); return; }
+    reveal(r.had ? 'Another ' + r.c.name + '!' : 'A gift from a friend!', r.c.ic, r.had ? 'You already had this one. How kind of your friend!' : r.c.name + ' joined your friends!', 'Yay!', album, 'A gift from a friend! ' + r.c.name + '!');
+  }, album, 'Type the 7 candy pictures from your friend’s gift code.');
+  say('Type the 7 candy pictures from your friend’s gift code.');
+}
+function friendCard(c) {
+  render(`${topBar(c.name + '!')}<div class="card center"><div class="row between"><span></span><button class="btn small ghost" data-act="album">Back</button></div><div class="friend">${c.ic}</div><h1 style="font-size:34px">${esc(c.name)}</h1>
+  <p class="muted">${c.kind === 'golden' ? '🎫 A golden friend' : c.kind === 'magic' ? '🧪 A magic creature' : 'A candy friend'}</p><button class="btn wide" data-act="give">🎁 Give a copy to a friend</button><p class="muted" style="font-size:16px">You keep ${esc(c.name)} too!</p></div>`, {
+    album, buddy() { happy(); }, give() { giveCopy(c); }
+  });
+  say(c.name + '!');
+}
 // ---------- home ----------
 function home(skipGrat) {
   hush(); rollDay(); applyTheme();
@@ -943,11 +1063,14 @@ function home(skipGrat) {
   });
 }
 function album() {
-  hush(); const gold = S.golden || [];
-  render(`${topBar('Your candy friends!')}<div class="card"><div class="row between"><h2>Candy friends: ${S.friends.length} of ${FRIENDS.length}</h2><button class="btn small ghost" data-act="home">Home</button></div>
-  <div class="album">${FRIENDS.map((f, i) => S.friends.includes(i) ? `<div data-act="hi" data-n="${esc(f[1])}"><span>${f[0]}</span>${esc(f[1])}</div>` : '<div class="no"><span>❓</span>?</div>').join('')}</div>
-  <h2 style="margin-top:16px">🎫 Golden friends: ${gold.length} of ${GOLDEN.length}</h2><div class="album gold">${GOLDEN.map((f, i) => gold.includes(i) ? `<div data-act="hi" data-n="${esc(f[1])}"><span>${f[0]}</span>${esc(f[1])}</div>` : '<div class="no"><span>🎫</span>?</div>').join('')}</div>
-  <p class="muted">Win candy friends by filling jars and reaching new candy lands. Golden friends come from finishing new books!</p></div>`, {home, hi(el) { say(el.dataset.n); }, buddy() { happy(); }});
+  hush(); const all = COLL(), sec = (kind, title) => { const xs = all.filter(c => c.kind === kind); return `<h2 style="margin-top:16px">${title}: ${xs.filter(c => c.has).length} of ${xs.length}</h2><div class="album ${kind === 'golden' ? 'gold' : ''}">${xs.map(c => c.has ? `<button data-act="one" data-id="${c.id}"><span>${c.ic}</span>${esc(c.name)}</button>` : `<div class="no"><span>${kind === 'golden' ? '🎫' : '❓'}</span>?</div>`).join('')}</div>`; };
+  render(`${topBar('Tap a friend to give a copy!')}<div class="card"><div class="row between"><h2>🎁 My friends</h2><button class="btn small ghost" data-act="home">Home</button></div>
+  <div class="tradebox"><div><span class="muted" style="font-size:15px">My code (tell your friend):</span><div class="bigcode small">${myCode()}</div></div><button class="btn" data-act="gift">🎁 Open a gift</button></div>
+  ${sec('friend', 'Candy friends')}${sec('golden', '🎫 Golden friends')}${sec('magic', '🧪 Magic creatures')}
+  <p class="muted">Win candy friends by filling jars and reaching new candy lands. Golden friends come from new books. Tap any friend to send a copy to a friend. You keep yours!</p></div>`, {
+    home, buddy() { happy(); }, gift: receiveGift, one(el) { friendCard(all.find(c => c.id === +el.dataset.id)); }
+  });
+  setTimeout(() => line('Tap a friend to give a copy!'), 250);
 }
 
 // ---------- sound check (day one) ----------
