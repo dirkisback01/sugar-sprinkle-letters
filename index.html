@@ -95,7 +95,7 @@ h2{font-size:26px;margin:0 0 10px;font-weight:600}
 @keyframes spr{to{transform:translate(var(--dx),var(--dy)) rotate(var(--r));opacity:0}}
 .fly{position:fixed;font-size:40px;pointer-events:none;z-index:51;transition:transform .7s cubic-bezier(.5,-0.3,.6,1),opacity .7s}
 /* reveal */
-.reveal{position:fixed;inset:0;background:rgba(59,36,64,.6);display:grid;place-items:center;z-index:70;padding:20px}
+.reveal{position:fixed;inset:0;background:rgba(59,36,64,.6);display:grid;place-items:center;z-index:70;padding:20px;overflow-y:auto;-webkit-overflow-scrolling:touch}@media (max-height:700px){.reveal{padding:10px}.reveal .friend{font-size:70px;margin:0}.reveal .card p{font-size:17px!important}.reveal h2{margin:6px 0}}
 .reveal .card{max-width:420px;width:100%;text-align:center;animation:pop .5s ease}
 @keyframes pop{0%{transform:scale(.4)}70%{transform:scale(1.08)}100%{transform:scale(1)}}
 .friend{font-size:120px;line-height:1;margin:10px 0;animation:jump 1s ease infinite}
@@ -346,7 +346,7 @@ let VOICE = null; const VDIR = 'voice/';
 try { fetch(VDIR + 'index.json').then(r => r.ok ? r.json() : null).then(j => { VOICE = j; }).catch(() => {}); } catch (e) {}
 const vkey = s => String(s).toLowerCase().replace(/[’‘]/g, "'").replace(/[^a-z0-9' ]+/g, ' ').replace(/\s+/g, ' ').trim();
 function clipPlan(text) {
-  if (!VOICE) return null; const files = [];
+  if (!VOICE) return null; const files = []; const whole = VOICE[vkey(text)]; if (whole) return [whole];
   for (const sent of String(text).match(/[^.!?…:]+[.!?…:]*/g) || []) {
     const k = vkey(sent); if (!k) continue; if (VOICE[k]) { files.push(VOICE[k]); continue; }
     const ws = k.split(' '); let i = 0;
